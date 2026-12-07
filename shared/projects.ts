@@ -8,6 +8,7 @@ interface ProjectArchitecture {
 }
 
 interface ProjectEntry {
+  slug: string
   createdAt: string
   title: string
   category: string
@@ -22,6 +23,7 @@ interface ProjectEntry {
 
 const projectEntries: ProjectEntry[] = [
   {
+    slug: 'xiaoba',
     createdAt: '2026-05-05',
     title: 'XIAOBA',
     category: 'Personal Agent',
@@ -41,6 +43,7 @@ const projectEntries: ProjectEntry[] = [
     },
   },
   {
+    slug: 'catena',
     createdAt: '2026-08-03',
     title: 'Catena',
     category: 'Agent Evolution Platform',
@@ -60,6 +63,7 @@ const projectEntries: ProjectEntry[] = [
     },
   },
   {
+    slug: 'gauzmem',
     createdAt: '2025-11-05',
     title: 'GauzMem',
     category: 'Long-term Memory',
@@ -79,6 +83,7 @@ const projectEntries: ProjectEntry[] = [
     },
   },
   {
+    slug: 'barena',
     createdAt: '2026-07-09',
     title: 'Barena',
     category: 'Agentic Eval',
@@ -98,6 +103,7 @@ const projectEntries: ProjectEntry[] = [
     },
   },
   {
+    slug: 'vibe-writing',
     createdAt: '2025-07-11',
     title: 'Vibe Writing Platform',
     category: 'Multi-agent Writing',
@@ -125,3 +131,7 @@ export const projects = projectEntries
     ...project,
     label: `${String(index + 1).padStart(2, '0')} / ${project.label}`,
   }))
+
+export function findProjectBySlug(slug: string) {
+  return projects.find((project) => project.slug === slug)
+}
