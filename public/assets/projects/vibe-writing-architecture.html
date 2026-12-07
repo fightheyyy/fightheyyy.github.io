@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.5">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>Vibe Writing Platform — 三高分布式 AI 文档写作架构</title>
+  <title>Vibe Writing Platform — 逻辑架构图（Spring Boot + FastAPI）</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6209,19 +6209,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>Vibe Writing Platform — 三高分布式 AI 文档写作架构</h1>
+        <h1>Vibe Writing Platform — 逻辑架构图（Spring Boot + FastAPI）</h1>
       </div>
     </div>
 
-    <script id="archify-explanations-data" type="application/json">{"web_client":"面向用户的协同写作与后编辑工作台：支持资料/模板上传、发起规划并在线微调章节大纲、任务暂停/取消/恢复/单章重生成、SSE 实时查看多章节并行进度（断线重连查快照防丢）、选中文本改写/局部扩写、Diff Accept/Reject 审阅与成品文档导出。","api_gateway":"多活高可用流量入口：承接 HTTPS API 与长连接 SSE（关闭代理缓冲保障流式推送），统一实施鉴权、令牌桶限流、熔断降级与无状态负载均衡。","mysql":"主从高可用关系数据库（唯一事实源）：持久化项目、模板元数据、文档级与章节级两级状态机及各章正文；消费端先事务落库并凭乐观锁 version 防重复消费与并发覆盖，支撑 Redis 故障时查库回填自愈。","redisson":"基于 Redis 实现的细粒度章节级分布式锁（lock:ch:{chapterId}）：不同章节互不阻塞保障 12 路真并行，仅防止同章节因重复投递被并发写两遍；Watchdog 自动续期避免长耗时 LLM 生成期间锁过期，抢锁失败延迟重试。","redis":"Sentinel/Cluster 高可用缓存与事件总线：MySQL 事务落库后再写 Hash 缓存 12 路章节进度（各字段互不覆盖）、Set 幂等去重并在 SCARD==N 时精准触发一次 Review；经 Pub/Sub 跨实例路由进度至持有用户 SSE 连接的网关节点，写失败不 ACK 靠 MQ 重试自愈。","minio":"分布式对象存储集群：持久化用户上传的原始参考资料与文档模板（解析服务通过预签名 URL 拉取原文档）、Python REPL 沙箱渲染的数据图表图片，以及最终生成的 Word/PDF/Markdown 导出文件。","orch_api":"Spring Boot 无状态接入与编排控制面（多副本部署）：Redis SET NX 防重复提交，负责资料与模板管理、大纲确认、任务暂停/取消/恢复/单章重生成、文档导出；内存中持有用户 SseEmitter 并订阅 Redis Pub/Sub 接收跨实例章节进度实时推给前端。","rocketmq":"高吞吐异步任务总线（Topic 隔离）：大纲确认后将 1 篇文档扇出 12 条独立章节消息至 CHAPTER Topic，同时隔离独立限流的资料解析 Topic、全章汇聚后的 REVIEW 终审 Topic，以及梯度延迟重试与 DLQ 死信队列（超限支持单章重生成）。","consumer_b":"Spring Boot 无状态异步消费实例之一（与网关实例 A 解耦）：并发拉取分配到的章节子集（如 Ch 1…6），Fast-Path 查 Redis → Redisson 章节加锁 → Double-Check MySQL 与启停标记 → 经独立 HTTP 线程池调用无状态 FastAPI（不阻塞 MQ 消费线程）。","consumer_c":"Spring Boot 无状态异步消费实例之一：与实例 B 并行拉取不同章节（如 Ch 7…12），并统一承接限流的资料解析队列与全章汇聚后的 REVIEW 终审队列；所有状态流转与落库严格收口在 Java 消费集群，Python 侧不碰 DB/MQ。","chart_repl":"FastAPI 独立图表执行模块：承接后编辑与章节写作的统计绘图需求，在受限隔离的 Python REPL 沙箱中执行可视化代码，将渲染图表上传 MinIO 并返回链接插入文档。","editor_agent":"FastAPI 独立后编辑模块：支撑类 Cursor 人机协同编辑体验，接收 Monaco Editor 选区与上下文，调用多模型网关执行精准改写与局部扩写，返回结构化 Diff 供用户 Accept/Reject。","chat_planner":"FastAPI 规划模块（Plan 阶段）：主对话 Agent 理解用户意图并协调任务，Planner 解析选定模板与参考资料，调用多模型网关生成可在前端在线调整的结构化章节大纲与字数约束。","review_agent":"FastAPI 独立审校模块（Review 阶段）：在全部章节落库汇聚（SCARD==N）后由 Java 消费集群经 HTTP 触发，通读全篇与大纲约束完成跨章节术语统一与逻辑一致性终审。","executor_agent":"FastAPI 无状态水平扩展写作集群：同时承接来自多实例 Java Consumer 的 12 路章节写作 HTTP 请求，调用混合 RAG 注入精排溯源上下文，按需调用 Python REPL 绘图并将单章正文同步回传 Java 落库（万字报告 \u003c 4 分钟）。","mineru_parser":"FastAPI 异步入库模块（读写分离）：由 Java 消费集群限流消费解析队列后经 HTTP 触发，通过预签名 URL 从 MinIO 拉取文档并调用外部 MinerU API 离线解析文本/表格/公式，切片绑定 docId/page 元数据双写 ES 与 Qdrant。","rag_service":"FastAPI 独立检索与精排服务：并发执行 Elasticsearch BM25 词法召回与 Qdrant 稠密向量召回，经 RRF 倒数排名融合与 Cross-Encoder Reranker 精排，携带 docId/page 实现引用溯源，内部评测准确率较纯向量提升约 30%。","llm_gateway":"外部大模型统一代理网关：承接 Editor、主对话 \u0026 Planner、Review 与 Executor 全部 AI 模块的推理请求，内置并发限流、Token 预算、429/5xx 指数退避重试与主备模型自动 Fallback。","es_bm25":"分布式全文检索引擎：提供 BM25 稀疏词法精确召回，保障专业术语、数值指标、法规条款与模板结构关键词的高召回率。","qdrant":"分布式向量数据库：存储文档与模板切片的稠密 Embedding 向量及 docId/page 过滤载荷，提供长文本语义泛化召回并与 ES 并发执行。"}</script>
+    <script id="archify-explanations-data" type="application/json">{"web_client":"协同写作与后编辑前端：支持上传资料与模板、确认/微调章节大纲、任务暂停/取消/恢复与单章重生成、SSE 实时查看章节进度（断线重连先拉快照再接增量）、选中文本改写/局部扩写与 Diff Accept/Reject 及导出。","mysql":"业务与任务状态的唯一持久真源（逻辑节点，不虚构主从集群）：保存文档级与章节级两级状态、资料索引状态、正文内容及执行版本号 run_version。消费端以短事务条件更新（WHERE id=? AND status=? AND run_version=?）兜底幂等、防锁失效覆盖与防迟到旧请求覆盖，并以文档级 CAS 保证 Review 仅触发一次。（具体表字段需按原实现核实）","redisson":"基于 Redis 的章节级互斥锁（lock:chapter:{docId}:{chapterId}）：不同章节互不阻塞，仅避免同一章节被重复投递并发写两遍。在同一 RocketMQ 消费线程内获取并 try-finally 释放，采用无显式正 leaseTime 的加锁方式启用 Watchdog 自动续期；抢锁失败直接返回 RECONSUME_LATER 延迟重试。明确边界：锁只是并发优化而非业务幂等保证，锁失效由 MySQL 条件更新兜底。","redis":"进度缓存与实时通知通道（逻辑节点，非业务状态真源）：缓存多章节并行进度降低高频查库压力，保存暂停/取消快速检查标记。多实例部署时通过 Pub/Sub 将消费侧进度广播至持有用户 SseEmitter 的接入实例（单实例可直接本机推送）；Pub/Sub 不持久化消息，客户端断线重连一律先查缓存/回源 MySQL 快照恢复。","minio":"对象存储服务（逻辑节点）：保存用户上传的原始参考资料与模板、Python REPL 渲染的统计图表以及导出的成品文档；解析服务通过对象引用或预签名 URL 拉取原文件。","spring_web":"Spring Boot 业务接入与编排服务（实际可单机或与消费服务分/合部署，生产可前置反向代理并关闭 SSE 缓冲）：负责资料与模板管理、调用 Planner 与 Editor HTTP 接口、任务创建/大纲确认后同步投递 RocketMQ（发 MQ 失败显式返回或交定时补偿，具体补偿需核实）、处理暂停/取消/恢复/单章重生成（递增 run_version），并在本机内存持有客户端 SseEmitter 推送实时进度。","rocketmq":"异步任务消息总线：按业务拆分为章节写作、资料解析与全篇 Review 队列，通过 CLUSTERING 模式由消费者组自动负载均衡分发（不静态绑定章节与实例）。支持消费失败梯度延迟重试，超过重试上限进入 DLQ 死信队列并记录失败状态供排查或单章重生成。","spring_consumer":"同类无状态消费者组（按 Topic 隔离消费线程，不二次提交异步线程池提前 ACK）：单篇报告最多拆 12 章并发投递，实例并发由消费线程池控制。消费线程内同步完成：①查状态/抢 Redisson 章节锁（若 MySQL 已 SUCCESS 则不重调 LLM，仅补写 Redis 缓存后 ACK）；②校验未暂停/取消并条件置 RUNNING；③同步 HTTP 调 FastAPI（不持有 DB 事务）；④短事务按 run_version 条件更新 MySQL；⑤刷新 Redis 并发布 Pub/Sub；⑥全章完成时以 MySQL 文档级 CAS 唯一投递 Review；全部完成后再 ACK。","chart_repl":"FastAPI 图表执行模块：接收 Agent 生成的数据可视化代码并在受限 Python REPL 沙箱中执行，渲染出的统计图表写入 MinIO 并返回引用地址插入文档。","editor_agent":"FastAPI 后编辑模块：承接 Monaco Editor 选区改写与局部扩写请求，调用外部 LLM API 返回结构化 Diff 供前端 Accept/Reject，并可按需调用 REPL 生成局部图表。","planner_agent":"FastAPI 规划模块（Plan 阶段）：主对话 Agent 理解写作意图并协调任务，Planner 解析模板与参考资料上下文，调用外部 LLM API 生成可在前端调整的结构化章节大纲（单篇最多拆 12 个并发章节）。","review_agent":"FastAPI 全篇审校模块（Review 阶段）：由消费服务在文档级 CAS 流转至 REVIEWING 后同步 HTTP 调用，通读各章正文检查术语统一、连贯性与逻辑一致性并返回终审结果（消费端按 docId+review_version 幂等落库）。","executor_agent":"FastAPI 章节执行模块（Execute 阶段）：无状态承接来自 Spring Boot 消费服务的单章写作请求（下游并发受 FastAPI worker 与 LLM 配额约束），调用混合 RAG 检索参考片段并携带引用来源，按需生成图表代码，将单章正文与引用列表同步返回 Java 侧落库。","ingest_service":"FastAPI 文档解析入库模块（异步削峰）：由 Java 消费解析队列后同步 HTTP 调用，经预签名 URL 从 MinIO 拉取上传文档，调用 MinerU 解析文本、表格与公式并保留 docId/page/chunkId 溯源元数据，双写至 ES 与 Qdrant 后返回结果由 Java 更新 MySQL 索引状态为 READY。","rag_service":"FastAPI 混合检索服务：仅检索索引状态为 READY 的文档；并发执行 Elasticsearch BM25 词法召回与 Qdrant 语义向量召回，经 RRF 倒数排名融合与 Reranker 精排输出带 docId/page 溯源信息的参考片段（内部评测准确率较纯向量基线提升约 30%）。","llm_api":"外部大模型服务接口：承接后编辑、规划、审校与并行章节写作的模型推理调用；配置合理超时与针对暂态错误（如 429/5xx）的有限重试，不虚构未验证的多活代理网关。","es_bm25":"全文检索引擎：提供 BM25 词法精确召回，覆盖专有名词、指标数值与模板结构词项，与向量检索互补。","qdrant":"向量数据库：存储文档与模板切片的 Embedding 及 docId/page 过滤元数据，提供语义召回能力。"}</script>
 
 
     <script id="archify-i18n-data" type="application/json">{"locale":"zh-CN","messages":{"viewer.kind.frontend":"前端","viewer.kind.backend":"后端","viewer.kind.database":"数据库","viewer.kind.cloud":"云服务","viewer.kind.security":"安全","viewer.kind.messagebus":"消息总线","viewer.kind.external":"外部系统","viewer.kind.neutral":"中性","viewer.kind.node":"节点","viewer.kind.start":"开始","viewer.kind.active":"活动","viewer.kind.waiting":"等待","viewer.kind.decision":"决策","viewer.kind.success":"成功","viewer.kind.failure":"失败","viewer.toolbar.actions":"图表操作","viewer.diagnosis.button":"架构诊断","viewer.diagnosis.title":"架构诊断","viewer.diagnosis.local":"Archify 自带，在本机运行","viewer.diagnosis.starMapTitle":"环形星图","viewer.diagnosis.starMap":"用环形星图查看文件和函数之间的依赖关系。","viewer.diagnosis.modelTitle":"可旋转 3D 模型","viewer.diagnosis.model":"旋转 3D 模型，查看各模块是怎么连在一起的。","viewer.diagnosis.countsTitle":"组件问题数","viewer.diagnosis.counts":"在这张图上查看各组件的问题数，找出依赖最密集的区域、循环依赖，以及图中没画出的依赖。","viewer.diagnosis.findingsTitle":"源码与 AI 修复","viewer.diagnosis.findings":"每条发现都能点开查看对应的源码，也能交给 AI 作为修复任务。","viewer.diagnosis.ask":"对你的 AI 助手说：","viewer.diagnosis.prompt":"用 Archify 为当前项目生成架构图，并启动架构诊断","viewer.diagnosis.copy":"复制提示词","viewer.theme.toggle.title":"切换主题（T）","viewer.theme.toggle":"切换颜色主题","viewer.theme.dark":"深色","viewer.theme.light":"浅色","viewer.preset.choose.title":"选择视觉风格（S 循环切换）","viewer.preset.choose":"选择视觉风格","viewer.preset.style":"风格","viewer.preset.menu":"视觉风格","viewer.preset.identity":"视觉表达","viewer.preset.cycles":"循环切换","viewer.preset.classic":"经典","viewer.preset.classic.short":"经典","viewer.preset.classic.hint":"稳定的技术默认风格","viewer.preset.flow":"信号流","viewer.preset.flow.short":"流动","viewer.preset.flow.hint":"突出动态流向","viewer.preset.blueprint":"蓝图","viewer.preset.blueprint.hint":"工程评审","viewer.preset.editorial":"编辑风格","viewer.preset.editorial.hint":"适合发布与上线说明","viewer.preset.badge.signalFlow":"信号流","viewer.preset.badge.blueprint":"蓝图 / 修订 01","viewer.preset.badge.editorial":"编辑风格 / 现场笔记","viewer.preset.badge.editorialPlate":"ARCHIFY / 图版 04","viewer.preset.current":"当前视觉风格：{style}。选择视觉风格","viewer.motion.live":"动态","viewer.motion.still":"静态","viewer.motion.pause":"暂停动效","viewer.motion.resume":"恢复动效","viewer.motion.reduced":"已根据减少动态效果偏好暂停动效","viewer.motion.hidden":"页面不可见时已暂停动效","viewer.motion.yielding":"暂停动效；当前让位于{owner}","viewer.motion.yielding.title":"动态预览已启用 · 正在让位于{owner}","viewer.owner.route":"路径探测","viewer.owner.lens":"语义透镜","viewer.owner.relationship":"关系预览","viewer.owner.intent":"意图追踪","viewer.owner.focus":"语义聚焦","viewer.owner.legend":"图例预览","viewer.owner.reader":"读者交互","viewer.present.enter":"进入演示模式","viewer.present.enter.title":"演示模式（F）","viewer.present.exit":"退出演示模式","viewer.present.exit.title":"退出演示模式（F 或 Escape）","viewer.present.present":"演示","viewer.present.exit.label":"退出","viewer.export.button":"导出","viewer.export.button.title":"导出图表（E）","viewer.export.diagram":"导出图表","viewer.export.menu":"导出","viewer.export.subtitle":"便携、整洁的输出","viewer.export.share":"分享","viewer.export.shareCard":"分享卡片","viewer.export.routeShareCard":"路径分享卡片","viewer.export.reachShareCard":"可达范围分享卡片","viewer.export.copyDiagram":"复制图表","viewer.export.clipboardPng":"复制 PNG 到剪贴板","viewer.export.raster":"位图","viewer.export.image":"图像","viewer.export.lossless":"无损图像","viewer.export.compact":"紧凑图像","viewer.export.modern":"现代图像格式","viewer.export.vectorMotion":"矢量与动效","viewer.export.vectorMotion.heading":"矢量与动效","viewer.export.editable":"可编辑矢量图","viewer.export.svg.auto":"SVG · 自动","viewer.export.svg.auto.hint":"匹配宿主主题","viewer.export.svg.light":"SVG · 浅色","viewer.export.svg.light.hint":"始终浅色","viewer.export.svg.dark":"SVG · 深色","viewer.export.svg.dark.hint":"始终深色","viewer.export.motion6s":"6 秒动效","viewer.export.unsupported":"当前浏览器不支持","viewer.export.clipboardUnsupported":"当前浏览器不支持写入图片剪贴板","viewer.export.clipboardUnsupported.short":"此浏览器不支持写入图片剪贴板。","viewer.export.motionUnavailable":"当前浏览器无法录制动效","viewer.export.webmUnavailable":"当前浏览器不支持 WebM","viewer.export.failed":"导出失败：{message}","viewer.export.unknownVariant":"未知的分享卡片类型：{variant}","viewer.export.routeRequired":"请先追踪路径，再导出路径分享卡片","viewer.export.reachRequired":"请先追踪编写可达范围，再导出可达范围分享卡片","viewer.export.unknown":"未知错误","viewer.export.routeFailed":"路径分享卡片导出失败：{message}","viewer.export.reachFailed":"可达范围分享卡片导出失败：{message}","viewer.export.copyFailed":"复制失败：{message}","viewer.export.copiedPng":"已将 PNG 复制到剪贴板","viewer.export.downloadedRoute":"已下载路径分享卡片","viewer.export.downloadedReach":"已下载可达范围分享卡片","viewer.export.downloadedWebm":"已下载 WebM","viewer.export.recording":"正在录制 6 秒动效…","viewer.export.card.routeSummary.one":"路径：{source} → {target} · {count} 步","viewer.export.card.routeSummary.other":"路径：{source} → {target} · {count} 步","viewer.export.card.reachSummary":"从{origin}开始的编写{direction} · {nodes} · {links} · 最深 {hops}","viewer.export.card.node.one":"{count} 个节点","viewer.export.card.node.other":"{count} 个节点","viewer.export.card.link.one":"{count} 条连接","viewer.export.card.link.other":"{count} 条连接","viewer.export.card.hop.one":"{count} 跳","viewer.export.card.hop.other":"{count} 跳","viewer.export.card.routeBadge":"ARCHIFY · 路径 · {hops}","viewer.export.card.reachBadge":"ARCHIFY · {direction}可达范围","viewer.export.direction.upstream":"上游","viewer.export.direction.downstream":"下游","viewer.export.error.canvasUnavailable":"无法为{label}使用画布","viewer.export.error.contextUnavailable":"无法为{label}创建二维画布上下文","viewer.export.error.toBlobUnavailable":"{label}无法使用 canvas.toBlob","viewer.export.error.toBlobNull":"{label}的 canvas.toBlob 未返回数据","viewer.export.error.variantsCombined":"无法同时组合多种分享卡片类型","viewer.export.error.viewerState":"分享卡片导出无法移除临时 Viewer 状态","viewer.export.error.routeState":"路径卡片导出无法安全保留已解析路径","viewer.export.error.reachState":"可达范围卡片导出无法安全保留编写的可达范围","viewer.export.error.webmRequirements":"WebM 动效导出需要追踪动画及浏览器 MediaRecorder 支持","viewer.export.error.mediaRecorder":"MediaRecorder 录制失败","viewer.export.error.emptyWebm":"MediaRecorder 生成了空的 WebM","viewer.export.error.webmBackground":"无法为 WebM 导出加载 SVG 背景","viewer.guide.title":"探索此系统","viewer.focus.selectedNodes":"已选择 {count} 个节点","viewer.guide.eyebrow":"图表指南","viewer.guide.close":"关闭图表指南","viewer.guide.inspecting":"正在检查已编译语义","viewer.guide.actions":"图表探索操作","viewer.guide.find":"查找任意节点","viewer.guide.find.hint":"搜索标签、职责、类型和稳定 ID。","viewer.guide.route":"追踪路径","viewer.guide.route.aria":"追踪有向路径","viewer.guide.route.hint":"查看两个语义节点如何按编写方向连接。","viewer.guide.map":"查看完整系统","viewer.guide.map.hint":"打开带实时视口和稳定节点的语义雷达。","viewer.guide.lens":"比较语义类型","viewer.guide.lens.hint":"统计角色、显示流量并比较直接编写的连接。","viewer.guide.present":"进入演示模式","viewer.guide.present.hint":"让实时图表占满视口，同时不改变导出。","viewer.guide.shortcuts":"其他键盘快捷键","viewer.guide.shortcut.export":"导出","viewer.guide.shortcut.theme":"主题","viewer.guide.shortcut.style":"风格","viewer.guide.shortcut.reset":"重置","viewer.guide.shortcut.zoomIn":"放大","viewer.guide.shortcut.zoomOut":"缩小","viewer.guide.shortcut.close":"关闭","viewer.guide.credit":"觉得好用？在 GitHub 给 Archify 点个 Star","viewer.guide.star":"Star","viewer.feedback.label":"反馈与支持","viewer.feedback.tagline":"把你想理解、规划或分享的事，变成可以互动的可视化作品。","viewer.feedback.trigger":"反馈","viewer.feedback.issue":"提交 Issue","viewer.feedback.issueHint":"反馈问题或功能建议","viewer.feedback.email":"发邮件反馈","viewer.feedback.copyEmail":"复制邮箱地址","viewer.feedback.starPrompt":"如果 Archify 帮到了你","viewer.feedback.star":"点个 Star","viewer.feedback.starLabel":"在 GitHub 给 Archify 点 Star","viewer.feedback.starTitle":"在 GitHub 支持 Archify","viewer.feedback.starBody":"你的每一颗 Star，都是我们持续开源打磨的最大动力。","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} 个语义节点","viewer.guide.fact.node.other":"{count} 个语义节点","viewer.guide.fact.relationship.one":"{count} 条关系","viewer.guide.fact.relationship.other":"{count} 条关系","viewer.guide.open":"打开图表指南","viewer.finder.title":"查找节点","viewer.finder.close":"关闭节点查找器","viewer.finder.placeholder":"搜索标签或 ID","viewer.finder.search":"搜索图表节点","viewer.finder.results":"图表节点","viewer.finder.empty":"没有匹配的节点","viewer.finder.result.focus":"聚焦{label}","viewer.finder.result.routeStart":"选择{label}作为路径起点","viewer.finder.result.routeTarget":"选择{label}作为路径终点，{links}","viewer.finder.status.empty":"没有匹配的节点","viewer.finder.status.count.one":"{count} 个匹配节点","viewer.finder.status.count.other":"{count} 个匹配节点","viewer.finder.noun.nodes":"个节点","viewer.finder.link.one":"{count} 条连接","viewer.finder.link.other":"{count} 条连接","viewer.finder.result.focus.one":"聚焦{label}，{count} 条相关连接","viewer.finder.result.focus.other":"聚焦{label}，{count} 条相关连接","viewer.finder.status.filtered":"{visible}/{available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"语义护照","viewer.passport.metadata":"节点元数据","viewer.passport.evidence":"已验证的源代码证据","viewer.passport.verified":"已验证来源","viewer.passport.verificationScope":"已按固定修订版本验证本地 Git 证据，未检查远程访问权限。","viewer.passport.payload":"载荷","viewer.passport.payload.role.request":"请求","viewer.passport.payload.role.response":"响应","viewer.passport.payload.role.flow":"数据流","viewer.passport.payload.diff":"新增 {added} · 删除 {removed} · 修改 {modified} · 未变 {unchanged}","viewer.passport.payload.unchanged":"{count} 个未变字段","viewer.passport.payload.sample":"示例载荷（只读）","viewer.passport.payload.after":"变更后的载荷（只读）","viewer.passport.payload.before":"变更前的载荷（只读）","viewer.passport.payload.field.added":"新增 {path}：{after}","viewer.passport.payload.field.removed":"删除 {path}：{before}","viewer.passport.payload.field.modified":"修改 {path}：{before} → {after}","viewer.passport.payload.field.unchanged":"{path}：{after}","viewer.passport.reach":"编写可达范围","viewer.passport.reach.trace":"追踪编写的可达性","viewer.passport.upstream":"上游","viewer.passport.downstream":"下游","viewer.passport.upstream.trace":"追踪上游编写可达性","viewer.passport.downstream.trace":"追踪下游编写可达性","viewer.passport.close":"关闭语义护照","viewer.passport.move":"移动语义护照。可拖动、使用方向键移动，或按 Home 恢复自动位置。","viewer.passport.copy":"复制链接","viewer.passport.copy.focus":"复制聚焦节点的链接","viewer.passport.relations":"关系","viewer.passport.relations.show":"显示关联关系","viewer.passport.relations.hide":"隐藏关联关系","viewer.passport.relations.list":"关联关系","viewer.passport.copyRelation":"复制关系","viewer.passport.copyNode":"复制节点","viewer.passport.copyPinned":"复制固定关系的链接","viewer.passport.copySource":"复制来源节点的链接","viewer.passport.copy.focused.success":"已复制聚焦节点链接","viewer.passport.copy.pinned.success":"已复制固定关系链接","viewer.passport.copy.focused.failed":"无法复制聚焦节点链接","viewer.passport.copy.pinned.failed":"无法复制固定关系链接","viewer.passport.relationship.none":"没有关联关系","viewer.passport.relationship.count.one":"{count} 条关系","viewer.passport.relationship.count.other":"{count} 条关系","viewer.passport.relationship.show.one":"显示 {count} 条关联关系","viewer.passport.relationship.show.other":"显示 {count} 条关联关系","viewer.passport.relationship.summary":"{out} 条出向 · {in} 条入向{loops}","viewer.passport.relationship.loops":" · {count} 条自环","viewer.passport.relationship.explorer":"直接关系浏览器","viewer.passport.relationship.help":"使用方向键浏览关系。按 Enter 或空格键固定详情；按 Escape 清除。","viewer.passport.relationship.loopsBack":"回环","viewer.passport.relationship.connectsTo":"连接到","viewer.passport.relationship.connectsFrom":"连接自","viewer.passport.relationship.pinned":"已固定关系 · {from} → {to} · {label}","viewer.passport.relationship.inspect":"检查第 {index}/{total} 条关系：{from} 到 {to}，{label}。按 Enter 查看详情。","viewer.passport.relationship.group.out":"出向","viewer.passport.relationship.group.in":"入向","viewer.passport.relationship.group.loop":"自环","viewer.passport.relationship.row":"{group}：{relationship}，{neighbor}","viewer.passport.relationship.direction.out":"出 →","viewer.passport.relationship.direction.in":"← 入","viewer.passport.relationship.direction.loop":"自环","viewer.passport.sourceCount.one":"{count} 个已验证来源引用","viewer.passport.sourceCount.other":"{count} 个已验证来源引用","viewer.passport.repository.open":"打开已验证的仓库修订版本 {revision}","viewer.passport.source.open":"打开修订版本 {revision} 中已验证的来源 {path}","viewer.passport.source.openLink":"打开 ↗","viewer.passport.reach.upstream.one":"追踪 {count} 个上游编写节点","viewer.passport.reach.upstream.other":"追踪 {count} 个上游编写节点","viewer.passport.reach.downstream.one":"追踪 {count} 个下游编写节点","viewer.passport.reach.downstream.other":"追踪 {count} 个下游编写节点","viewer.passport.reach.noUpstream":"没有上游编写节点","viewer.passport.reach.noDownstream":"没有下游编写节点","viewer.passport.reach.status":"{direction} · {nodes} 个节点 · {links} 条连接 · 最深 {hops} 跳","viewer.route.eyebrow":"路径","viewer.route.start":"点击路径的起点","viewer.route.start.find":"查找起点","viewer.route.start.find.aria":"查找路径起点","viewer.route.copy":"复制链接","viewer.route.copy.aria":"复制已追踪路径的链接","viewer.route.clear":"清除","viewer.route.clear.aria":"清除路径探测","viewer.route.traced":"路径","viewer.route.pickTwo":"在图上点两个节点","viewer.route.pickOne":"在图上点一个节点","viewer.route.controls":"路径旅程控制","viewer.route.previous":"上一个路径位置","viewer.route.play":"播放路径旅程","viewer.route.pause":"暂停路径旅程","viewer.route.replay":"重播路径旅程","viewer.route.next":"下一个路径位置","viewer.route.journey":"旅程","viewer.route.pause.label":"暂停","viewer.route.replay.label":"重播","viewer.route.overview":"总览","viewer.route.overview.aria":"显示完整路径总览","viewer.route.instructions":"先点起点，再点终点，沿箭头方向找路。","viewer.route.destination":"从{label}出发，走到哪里？","viewer.route.destination.find":"查找目标","viewer.route.destination.find.aria":"查找可达的路径目标","viewer.route.differentDestination":"选择其他目标","viewer.route.distinct":"请选两个不同的节点。","viewer.route.unreachable":"走不到{label}","viewer.route.unreachable.detail":"沿箭头方向，从{source}走不到{target}。请选一个高亮节点。","viewer.route.start.instructions":"接着选终点，能走到的节点会亮起。","viewer.route.copy.success":"已复制路径链接","viewer.route.copy.failed":"无法复制路径链接","viewer.route.position":"路径位置 {index}/{total}：{label}","viewer.route.step":"第 {index}/{total} 步 · {phase} · {label}","viewer.route.motionRequired":"自动旅程需要动态模式","viewer.route.trigger.clear":"清除已追踪路径","viewer.route.overview.status":"{nodes} · {hops} · 最短路径","viewer.route.overview.node.one":"{count} 个节点","viewer.route.overview.node.other":"{count} 个节点","viewer.route.overview.hop.one":"{count} 步","viewer.route.overview.hop.other":"{count} 步","viewer.route.phase.playing":"播放中","viewer.route.phase.complete":"已完成","viewer.route.phase.inspecting":"检查中","viewer.route.destination.count.one":"有 {count} 个能走到的节点已高亮，点一下。","viewer.route.destination.count.other":"有 {count} 个能走到的节点已高亮，点一个。","viewer.route.noOutgoing":"这个节点没有向外的箭头。清除后换一个起点。","viewer.route.result.title":"{source} 到 {target}","viewer.route.finder.source.title":"选择路径起点","viewer.route.finder.source.placeholder":"搜索路径来源","viewer.route.finder.source.empty":"没有匹配的路径来源","viewer.route.finder.source.results":"可作为路径起点的节点","viewer.route.finder.source.noun":"个路径来源","viewer.route.finder.source.badge":"起点","viewer.route.finder.target.title":"从{label}出发的目标","viewer.route.finder.target.placeholder":"搜索可达目标","viewer.route.finder.target.empty":"没有匹配的可达目标","viewer.route.finder.target.results":"可达路径目标","viewer.route.finder.target.noun":"个可达目标","viewer.route.hop.one":"{count} 跳","viewer.route.hop.other":"{count} 跳","viewer.lens.eyebrow":"语义透镜","viewer.lens.title":"比较系统角色","viewer.lens.close":"关闭语义透镜","viewer.lens.instruction":"最多选择两种语义类型。选择一种可显示其真实流量；选择两种只比较直接编写的关系。","viewer.lens.kinds":"语义类型","viewer.lens.choose":"选择一种类型以检查其节点和相连关系。","viewer.lens.copy":"复制语义透镜链接","viewer.lens.clear":"清除语义透镜","viewer.lens.open":"打开语义透镜","viewer.lens.openActive":"打开当前语义透镜","viewer.lens.legend":"语义图例","viewer.lens.legend.inspect.one":"检查{label}，{count} 个节点","viewer.lens.legend.inspect.other":"检查{label}，{count} 个节点","viewer.lens.kind.count.one":"{label}，{count} 个节点","viewer.lens.kind.count.other":"{label}，{count} 个节点","viewer.lens.compare.one":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.compare.other":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.single":"{nodes} · {relationships} · 已连接节点保持可见","viewer.lens.node.one":"{count} 个{label}节点","viewer.lens.node.other":"{count} 个{label}节点","viewer.lens.relationship.one":"{count} 条相连关系","viewer.lens.relationship.other":"{count} 条相连关系","viewer.radar.title":"语义雷达","viewer.radar.building":"正在构建总览","viewer.radar.openFull":"打开完整语义雷达","viewer.radar.open":"打开雷达","viewer.radar.close":"关闭语义雷达","viewer.radar.surface":"图表总览。点击节点进行聚焦，或使用方向键平移。","viewer.radar.click":"点击节点","viewer.radar.drag":"拖动平移","viewer.radar.space":"语义雷达需要更多地图可见空间。","viewer.radar.nodes":"语义图表雷达节点","viewer.radar.focus":"从语义雷达聚焦{label}","viewer.radar.status":"{count} 个节点 · {viewport}","viewer.radar.fullMap":"{count} 个节点 · 完整地图","viewer.radar.compacted":"已收紧雷达，避免遮挡语义护照或地图控件。","viewer.radar.cancelWaiting":"取消等待更多地图空间的语义雷达","viewer.radar.needsSpace":"语义雷达需要更多可见地图空间","viewer.radar.viewport.full":"完整地图","viewer.radar.viewport.width":"宽度 {percent}%","viewer.radar.viewport.scale":"视口 {percent}%","viewer.nav.controls":"图表视图控制","viewer.nav.route":"追踪有向路径","viewer.nav.route.title":"追踪路径（R）","viewer.nav.route.short":"路径","viewer.nav.radar":"打开语义雷达","viewer.nav.radar.title":"语义雷达（M）","viewer.nav.radar.short":"地图","viewer.nav.lens":"打开语义透镜","viewer.nav.lens.title":"语义透镜（L）","viewer.nav.lens.short":"透镜","viewer.nav.find":"查找节点","viewer.nav.find.title":"查找节点（/）","viewer.outline.title":"节点索引","viewer.rail.show":"要点与索引","viewer.rail.controls":"侧栏","viewer.rail.collapse":"收起侧栏","viewer.rail.bottom":"移到图下方","viewer.rail.right":"移到图右侧","viewer.nav.guide":"打开图表指南","viewer.nav.guide.title":"图表指南（?）","viewer.nav.zoomOut":"缩小","viewer.nav.zoomOut.title":"缩小（-）","viewer.nav.reset":"重置图表视图","viewer.nav.reset.title":"重置视图（0）","viewer.nav.read":"阅读","viewer.nav.zoomIn":"放大","viewer.nav.zoomIn.title":"放大（+）","viewer.nav.camera":"{hint}。重置图表视图","viewer.nav.camera.title":"{semantic}{hint} · 重置视图（0）","viewer.nav.camera.semantic":"语义相机已启用 · ","viewer.nav.level.map":"概览","viewer.nav.level.read":"阅读","viewer.nav.level.full":"完整","viewer.nav.level.auto":"自动","viewer.nav.detail.map":"放大以显示关系标签和节点上下文","viewer.nav.detail.read":"再次放大以显示标签和注释","viewer.nav.detail.full":"完整图表详情","viewer.intent.summary":"{label}。{out} 条出向，{in} 条入向{loops}。共 {total} 条连接。按 Enter 查看详情。","viewer.intent.loops":"，{count} 条自环","viewer.common.copied":"已复制","viewer.common.copyFailed":"复制失败","viewer.common.copyLink":"复制链接","viewer.common.clear":"清除","viewer.common.close":"关闭","viewer.passport.explain":"解释","viewer.passport.explain.show":"显示此节点的解释","viewer.passport.explanation":"解释","viewer.passport.explanation.back":"{label} 的解释。激活以返回语义护照","viewer.passport.explanation.backLink":"返回语义护照","viewer.passport.drilldowns":"子图","viewer.passport.drilldowns.list":"打开子图","viewer.passport.drilldowns.hint":"Ctrl+单击或双击打开列表第一项","viewer.passport.drilldowns.open":"打开{label}","viewer.passport.back":"返回上一级","viewer.passport.back.aria":"返回父级图","viewer.nav.back":"返回","viewer.nav.back.title":"返回父级图"}}</script>
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1565 972" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="editorial" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">Vibe Writing Platform — 三高分布式 AI 文档写作架构</title>
+      <svg viewBox="0 0 1565 926" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="editorial" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Vibe Writing Platform — 逻辑架构图（Spring Boot + FastAPI）</title>
         <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
         <!-- Definitions -->
         <defs>
@@ -6267,550 +6267,504 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）" x="650" y="2" width="630" height="238" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）" x="680" y="2" width="645" height="240" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）" x="949.2580465161291" y="256" width="381.4839069677419" height="196" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" x="10" y="426" width="1515" height="276" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" x="10" y="480" width="1515" height="272" rx="12" class="c-region" stroke-width="1"/>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="3" data-composition-frame-label="双路混合检索引擎（BM25 + Dense）" x="980" y="790" width="545" height="114" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="双路混合检索引擎（BM25 + 向量）" x="994" y="744" width="531" height="114" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 240 60.95 L 340 60.95" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="web_client" data-edge-to="api_gateway" data-edge-label="HTTPS / 启停" data-edge-key="0" data-edge-id="c_req" data-composition-points="240,60.95;340,60.95" data-composition-crossover="halo" data-composition-independent="true" d="M 240 60.95 L 340 60.95" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 464.45 100 L 464.45 232" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="web_client" data-edge-to="spring_web" data-edge-label="HTTPS 业务 / 启停 / 重生" data-edge-key="0" data-edge-id="c_req" data-composition-points="464.45,100;464.45,232" data-composition-crossover="halo" data-composition-independent="true" d="M 464.45 100 L 464.45 232" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 340 79 L 240 79" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api_gateway" data-edge-to="web_client" data-edge-label="SSE / Diff / 导出" data-edge-key="1" data-edge-id="c_sse_out" data-composition-points="340,79;240,79" data-composition-crossover="halo" data-composition-independent="true" d="M 340 79 L 240 79" class="a-dashed" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 500.5 232 L 500.5 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="web_client" data-edge-label="SSE 推送（重连先查快照）" data-edge-key="1" data-edge-id="c_sse" data-composition-points="500.5,232;500.5,100" data-composition-crossover="halo" data-composition-independent="true" d="M 500.5 232 L 500.5 100" class="a-dashed" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 429.95 108 L 429.95 268" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api_gateway" data-edge-to="orch_api" data-edge-label="LB 转发" data-edge-key="2" data-edge-id="c_lb" data-composition-points="429.95,108;429.95,268" data-composition-crossover="halo" data-composition-independent="true" d="M 429.95 108 L 429.95 268" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 360 268 L 245 268" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="minio" data-edge-label="存原文件 / 导出" data-edge-key="2" data-edge-id="c_web_minio" data-composition-points="360,268;245,268" data-composition-crossover="halo" data-composition-independent="true" d="M 360 268 L 245 268" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 445 268 L 445 108" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orch_api" data-edge-to="api_gateway" data-edge-label="SSE 实时回推" data-edge-key="3" data-edge-id="c_sse_mid" data-composition-points="445,268;445,108" data-composition-crossover="halo" data-composition-independent="true" d="M 445 268 L 445 108" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 486.5 232 L 486.5 124 Q 486.5 116 494.5 116 L 678 116 Q 686 116 686 108 L 686 77 Q 686 69 694 69 L 710 69" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="mysql" data-edge-label="建任务 / 启停 / 快照" data-edge-key="3" data-edge-id="c_web_mysql" data-composition-points="486.5,232;486.5,116;686,116;686,69;710,69" data-composition-crossover="halo" data-composition-independent="true" d="M 486.5 232 L 486.5 124 Q 486.5 116 494.5 116 L 678 116 Q 686 116 686 108 L 686 77 Q 686 69 694 69 L 710 69" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 340 306 L 240 306" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orch_api" data-edge-to="minio" data-edge-label="存资料 / 导出" data-edge-key="4" data-edge-id="c_orch_minio" data-composition-points="340,306;240,306" data-composition-crossover="halo" data-composition-independent="true" d="M 340 306 L 240 306" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 585 274 L 639.5 274 Q 647.5 274 647.5 266 L 647.5 200 Q 647.5 192 655.5 192 L 710 192" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="redis" data-edge-label="读缓存 / 启停标记" data-edge-key="4" data-edge-id="c_web_redis" data-composition-points="585,274;647.5,274;647.5,192;710,192" data-composition-crossover="halo" data-composition-independent="true" d="M 585 274 L 639.5 274 Q 647.5 274 647.5 266 L 647.5 200 Q 647.5 192 655.5 192 L 710 192" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 459 268 L 459 184 Q 459 176 467 176 L 648 176 Q 656 176 656 168 L 656 76 Q 656 68 664 68 L 680 68" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orch_api" data-edge-to="mysql" data-edge-label="任务/大纲读写" data-edge-key="5" data-edge-id="c_orch_db" data-composition-points="459,268;459,176;656,176;656,68;680,68" data-composition-crossover="halo" data-composition-independent="true" d="M 459 268 L 459 184 Q 459 176 467 176 L 648 176 Q 656 176 656 168 L 656 76 Q 656 68 664 68 L 680 68" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 710 178 L 617 178 Q 609 178 609 186 L 609 252 Q 609 260 601 260 L 585 260" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="redis" data-edge-to="spring_web" data-edge-label="Pub/Sub 实时通知" data-edge-key="5" data-edge-id="c_redis_web" data-composition-points="710,178;609,178;609,260;585,260" data-composition-crossover="halo" data-composition-independent="true" d="M 710 178 L 617 178 Q 609 178 609 186 L 609 252 Q 609 260 601 260 L 585 260" class="a-dashed" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 680 184 L 623 184 Q 615 184 615 192 L 615 291 Q 615 299 607 299 L 550 299" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="redis" data-edge-to="orch_api" data-edge-label="Pub/Sub 推 SSE · 启停" data-edge-key="6" data-edge-id="c_redis_sse" data-composition-points="680,184;615,184;615,299;550,299" data-composition-crossover="halo" data-composition-independent="true" d="M 680 184 L 623 184 Q 615 184 615 192 L 615 291 Q 615 299 607 299 L 550 299" class="a-dashed" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 585 289.05 L 639.5 289.05 Q 647.5 289.05 647.5 297.05 L 647.5 319 Q 647.5 327 655.5 327 L 710 327" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="rocketmq" data-edge-label="同步发章节 / 解析任务" data-edge-key="6" data-edge-id="c_web_mq" data-composition-points="585,289.05;647.5,289.05;647.5,327;710,327" data-composition-crossover="halo" data-composition-independent="true" d="M 585 289.05 L 639.5 289.05 Q 647.5 289.05 647.5 297.05 L 647.5 319 Q 647.5 327 655.5 327 L 710 327" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 550 314.05 L 680 314.05" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orch_api" data-edge-to="rocketmq" data-edge-label="扇出 12 章 / 解析 / 重生" data-edge-key="7" data-edge-id="c_mq_pub" data-composition-points="550,314.05;680,314.05" data-composition-crossover="halo" data-composition-independent="true" d="M 550 314.05 L 680 314.05" class="a-emphasis" data-animate="edge" style="--step:7" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 940 348 L 1068 348 Q 1076 348 1076 340 L 1076 332" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rocketmq" data-edge-to="spring_consumer" data-edge-label="均衡消费 / 延迟重试" data-edge-key="7" data-edge-id="c_mq_consume" data-composition-points="940,348;1076,348;1076,332" data-composition-crossover="halo" data-composition-independent="true" d="M 940 348 L 1068 348 Q 1076 348 1076 340 L 1076 332" class="a-emphasis" data-animate="edge" style="--step:7" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 790 104 L 790 148" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="mysql" data-edge-to="redis" data-edge-label="Step2 写进度 / Set" data-edge-key="8" data-edge-id="c_db_redis" data-composition-points="790,104;790,148" data-composition-crossover="halo" data-composition-independent="true" d="M 790 104 L 790 148" class="a-emphasis" data-animate="edge" style="--step:8" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1060 306 L 940 306" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="rocketmq" data-edge-label="CAS 汇聚发 Review" data-edge-key="8" data-edge-id="c_con_mq_rev" data-composition-points="1060,306;940,306" data-composition-crossover="halo" data-composition-independent="true" d="M 1060 306 L 940 306" class="a-dashed" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 790 220 L 790 286" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="redis" data-edge-to="rocketmq" data-edge-label="SCARD==N 发 Review" data-edge-key="9" data-edge-id="c_redis_rev" data-composition-points="790,220;790,286" data-composition-crossover="halo" data-composition-independent="true" d="M 790 220 L 790 286" class="a-dashed" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1182.5 240 L 1182.5 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="redisson" data-edge-label="tryLock(ch) + Watchdog" data-edge-key="9" data-edge-id="c_con_lock" data-composition-points="1182.5,240;1182.5,100" data-composition-crossover="halo" data-composition-independent="true" d="M 1182.5 240 L 1182.5 100" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 900 327.1 L 1030 327.1" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rocketmq" data-edge-to="consumer_b" data-edge-label="并行 Ch 1…6" data-edge-key="10" data-edge-id="c_mq_b" data-composition-points="900,327.1;1030,327.1" data-composition-crossover="halo" data-composition-independent="true" d="M 900 327.1 L 1030 327.1" class="a-emphasis" data-animate="edge" style="--step:10" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1060 258 L 1044 258 Q 1036 258 1036 250 L 1036 77 Q 1036 69 1028 69 L 940 69" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="mysql" data-edge-label="校验 + 条件更新 + CAS" data-edge-key="10" data-edge-id="c_con_mysql" data-composition-points="1060,258;1036,258;1036,69;940,69" data-composition-crossover="halo" data-composition-independent="true" d="M 1060 258 L 1044 258 Q 1036 258 1036 250 L 1036 77 Q 1036 69 1028 69 L 940 69" class="a-emphasis" data-animate="edge" style="--step:10" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 790 362 L 790 385 Q 790 393 798 393 L 1030 393" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rocketmq" data-edge-to="consumer_c" data-edge-label="并行 Ch 7…12 / 解析" data-edge-key="11" data-edge-id="c_mq_c" data-composition-points="790,362;790,393;1030,393" data-composition-crossover="halo" data-composition-independent="true" d="M 790 362 L 790 385 Q 790 393 798 393 L 1030 393" class="a-emphasis" data-animate="edge" style="--step:11" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1060 273.05 L 932 273.05 Q 924 273.05 924 265.05 L 924 222" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="redis" data-edge-label="刷新进度 + Pub/Sub" data-edge-key="11" data-edge-id="c_con_redis" data-composition-points="1060,273.05;924,273.05;924,222" data-composition-crossover="halo" data-composition-independent="true" d="M 1060 273.05 L 932 273.05 Q 924 273.05 924 265.05 L 924 222" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1140 286 L 1140 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="consumer_b" data-edge-to="redisson" data-edge-label="tryLock(chId)" data-edge-key="12" data-edge-id="c_lock" data-composition-points="1140,286;1140,100" data-composition-crossover="halo" data-composition-independent="true" d="M 1140 286 L 1140 100" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 464.45 316 L 464.45 456" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="editor_agent" data-edge-label="HTTP: 改写 / Diff" data-edge-key="12" data-edge-id="c_http_edit" data-composition-points="464.45,316;464.45,456" data-composition-crossover="halo" data-composition-independent="true" d="M 464.45 316 L 464.45 456" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1030 311 L 973 311 Q 965 311 965 303 L 965 76 Q 965 68 957 68 L 900 68" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="consumer_b" data-edge-to="mysql" data-edge-label="Double-Check + Step1 落库" data-edge-key="13" data-edge-id="c_wk_db" data-composition-points="1030,311;965,311;965,68;900,68" data-composition-crossover="halo" data-composition-independent="true" d="M 1030 311 L 973 311 Q 965 311 965 303 L 965 76 Q 965 68 957 68 L 900 68" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 556 316 L 556 456" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_web" data-edge-to="planner_agent" data-edge-label="HTTP: 对话 / 规划大纲" data-edge-key="13" data-edge-id="c_http_plan" data-composition-points="556,316;556,456" data-composition-crossover="halo" data-composition-independent="true" d="M 556 316 L 556 456" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:14">
-          <path data-graph-role="automatic-crossover-underlay" d="M 436.95 344 L 436.95 510" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orch_api" data-edge-to="editor_agent" data-edge-label="HTTP: 改写 / Diff" data-edge-key="14" data-edge-id="c_http_edit" data-composition-points="436.95,344;436.95,510" data-composition-crossover="halo" data-composition-independent="true" d="M 436.95 344 L 436.95 510" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1166.4 332 L 1166.4 386 Q 1166.4 394 1158.4 394 L 892 394 Q 884 394 884 402 L 884 456" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="review_agent" data-edge-label="HTTP: 同步审校" data-edge-key="14" data-edge-id="c_http_rev" data-composition-points="1166.4,332;1166.4,394;884,394;884,456" data-composition-crossover="halo" data-composition-independent="true" d="M 1166.4 332 L 1166.4 386 Q 1166.4 394 1158.4 394 L 892 394 Q 884 394 884 402 L 884 456" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:15">
-          <path data-graph-role="automatic-crossover-underlay" d="M 452 344 L 452 419 Q 452 427 460 427 L 630 427 Q 638 427 638 435 L 638 510" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orch_api" data-edge-to="chat_planner" data-edge-label="HTTP: 对话 / 规划大纲" data-edge-key="15" data-edge-id="c_http_plan" data-composition-points="452,344;452,427;638,427;638,510" data-composition-crossover="halo" data-composition-independent="true" d="M 452 344 L 452 419 Q 452 427 460 427 L 630 427 Q 638 427 638 435 L 638 510" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1182.5 332 L 1182.5 456" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="executor_agent" data-edge-label="HTTP: 同步写单章" data-edge-key="15" data-edge-id="c_http_exec" data-composition-points="1182.5,332;1182.5,456" data-composition-crossover="halo" data-composition-independent="true" d="M 1182.5 332 L 1182.5 456" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:16">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1030 416 L 945.2580465161291 416 Q 937.2580465161291 416 937.2580465161291 424 L 937.2580465161291 510" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="consumer_c" data-edge-to="review_agent" data-edge-label="HTTP: 全篇终审" data-edge-key="16" data-edge-id="c_http_rev" data-composition-points="1030,416;937.2580465161291,416;937.2580465161291,510" data-composition-crossover="halo" data-composition-independent="true" d="M 1030 416 L 945.2580465161291 416 Q 937.2580465161291 416 937.2580465161291 424 L 937.2580465161291 510" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1305 286 L 1379.5 286 Q 1387.5 286 1387.5 294 L 1387.5 456" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="spring_consumer" data-edge-to="ingest_service" data-edge-label="HTTP: 同步解析入库" data-edge-key="16" data-edge-id="c_http_parse" data-composition-points="1305,286;1387.5,286;1387.5,456" data-composition-crossover="halo" data-composition-independent="true" d="M 1305 286 L 1379.5 286 Q 1387.5 286 1387.5 294 L 1387.5 456" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:17">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1140 432 L 1140 510" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="consumer_c" data-edge-to="executor_agent" data-edge-label="HTTP: 12 路写作" data-edge-key="17" data-edge-id="c_http_exec" data-composition-points="1140,432;1140,510" data-composition-crossover="halo" data-composition-independent="true" d="M 1140 432 L 1140 510" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 300 489 L 236 489" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="editor_agent" data-edge-to="chart_repl" data-edge-label="沙箱绘图" data-edge-key="17" data-edge-id="c_edit_repl" data-composition-points="300,489;236,489" data-composition-crossover="halo" data-composition-independent="true" d="M 300 489 L 236 489" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:18">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1234 432 L 1234 518 Q 1234 526 1242 526 L 1280 526" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="consumer_c" data-edge-to="mineru_parser" data-edge-label="HTTP: 限流触发解析" data-edge-key="18" data-edge-id="c_http_parse" data-composition-points="1234,432;1234,526;1280,526" data-composition-crossover="halo" data-composition-independent="true" d="M 1234 432 L 1234 518 Q 1234 526 1242 526 L 1280 526" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 138 456 L 138 284" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="chart_repl" data-edge-to="minio" data-edge-label="存渲染图表" data-edge-key="18" data-edge-id="c_repl_minio" data-composition-points="138,456;138,284" data-composition-crossover="halo" data-composition-independent="true" d="M 138 456 L 138 284" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:19">
-          <path data-graph-role="automatic-crossover-underlay" d="M 306 543 L 230 543" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="editor_agent" data-edge-to="chart_repl" data-edge-label="沙箱绘图" data-edge-key="19" data-edge-id="c_edit_repl" data-composition-points="306,543;230,543" data-composition-crossover="halo" data-composition-independent="true" d="M 306 543 L 230 543" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1129 530 L 1129 608" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="executor_agent" data-edge-to="rag_service" data-edge-label="检索 READY 资料" data-edge-key="19" data-edge-id="c_exec_rag" data-composition-points="1129,530;1129,608" data-composition-crossover="halo" data-composition-independent="true" d="M 1129 530 L 1129 608" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:20">
-          <path data-graph-role="automatic-crossover-underlay" d="M 135 510 L 135 342" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="chart_repl" data-edge-to="minio" data-edge-label="存渲染图表" data-edge-key="20" data-edge-id="c_repl_minio" data-composition-points="135,510;135,342" data-composition-crossover="halo" data-composition-independent="true" d="M 135 510 L 135 342" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1118.45 682 L 1118.45 774" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rag_service" data-edge-to="es_bm25" data-edge-label="BM25 召回" data-edge-key="20" data-edge-id="c_rag_es" data-composition-points="1118.45,682;1118.45,774" data-composition-crossover="halo" data-composition-independent="true" d="M 1118.45 682 L 1118.45 774" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:21">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1117.5 584 L 1117.5 658" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="executor_agent" data-edge-to="rag_service" data-edge-label="混合 RAG 溯源" data-edge-key="21" data-edge-id="c_exec_rag" data-composition-points="1117.5,584;1117.5,658" data-composition-crossover="halo" data-composition-independent="true" d="M 1117.5 584 L 1117.5 658" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1234 666 L 1288 666 Q 1296 666 1296 674 L 1296 774" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rag_service" data-edge-to="qdrant" data-edge-label="向量召回" data-edge-key="21" data-edge-id="c_rag_qdrant" data-composition-points="1234,666;1296,666;1296,774" data-composition-crossover="halo" data-composition-independent="true" d="M 1234 666 L 1288 666 Q 1296 666 1296 674 L 1296 774" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:22">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1104.45 732 L 1104.45 820" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rag_service" data-edge-to="es_bm25" data-edge-label="BM25 召回" data-edge-key="22" data-edge-id="c_rag_es" data-composition-points="1104.45,732;1104.45,820" data-composition-crossover="halo" data-composition-independent="true" d="M 1104.45 732 L 1104.45 820" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1280 489 L 1262.5 489 Q 1254.5 489 1254.5 497 L 1254.5 798 Q 1254.5 806 1246.5 806 L 1229 806" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ingest_service" data-edge-to="es_bm25" data-edge-label="写 BM25" data-edge-key="22" data-edge-id="c_parse_es" data-composition-points="1280,489;1254.5,489;1254.5,806;1229,806" data-composition-crossover="halo" data-composition-independent="true" d="M 1280 489 L 1262.5 489 Q 1254.5 489 1254.5 497 L 1254.5 798 Q 1254.5 806 1246.5 806 L 1229 806" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:23">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1225 716 L 1288 716 Q 1296 716 1296 724 L 1296 820" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rag_service" data-edge-to="qdrant" data-edge-label="Dense 召回" data-edge-key="23" data-edge-id="c_rag_qdrant" data-composition-points="1225,716;1296,716;1296,820" data-composition-crossover="halo" data-composition-independent="true" d="M 1225 716 L 1288 716 Q 1296 716 1296 724 L 1296 820" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1394.5 522 L 1394.5 774" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ingest_service" data-edge-to="qdrant" data-edge-label="写向量" data-edge-key="23" data-edge-id="c_parse_qdrant" data-composition-points="1394.5,522;1394.5,774" data-composition-crossover="halo" data-composition-independent="true" d="M 1394.5 522 L 1394.5 774" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:24">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1280 557 L 1255.5 557 Q 1247.5 557 1247.5 565 L 1247.5 844 Q 1247.5 852 1239.5 852 L 1215 852" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="mineru_parser" data-edge-to="es_bm25" data-edge-label="写 BM25" data-edge-key="24" data-edge-id="c_parse_es" data-composition-points="1280,557;1247.5,557;1247.5,852;1215,852" data-composition-crossover="halo" data-composition-independent="true" d="M 1280 557 L 1255.5 557 Q 1247.5 557 1247.5 565 L 1247.5 844 Q 1247.5 852 1239.5 852 L 1215 852" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 480 522 L 480 782 Q 480 790 488 790 L 540 790" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="editor_agent" data-edge-to="llm_api" data-edge-label="改写推理" data-edge-key="24" data-edge-id="c_edit_llm" data-composition-points="480,522;480,790;540,790" data-composition-crossover="halo" data-composition-independent="true" d="M 480 522 L 480 782 Q 480 790 488 790 L 540 790" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:25">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1394.5 576 L 1394.5 820" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="mineru_parser" data-edge-to="qdrant" data-edge-label="写向量" data-edge-key="25" data-edge-id="c_parse_qdrant" data-composition-points="1394.5,576;1394.5,820" data-composition-crossover="halo" data-composition-independent="true" d="M 1394.5 576 L 1394.5 820" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 652.5 522 L 652.5 774" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="planner_agent" data-edge-to="llm_api" data-edge-label="大纲推理" data-edge-key="25" data-edge-id="c_plan_llm" data-composition-points="652.5,522;652.5,774" data-composition-crossover="halo" data-composition-independent="true" d="M 652.5 522 L 652.5 774" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:26">
-          <path data-graph-role="automatic-crossover-underlay" d="M 484 576 L 484 828 Q 484 836 492 836 L 520 836" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="editor_agent" data-edge-to="llm_gateway" data-edge-label="改写推理" data-edge-key="26" data-edge-id="c_edit_llm" data-composition-points="484,576;484,836;520,836" data-composition-crossover="halo" data-composition-independent="true" d="M 484 576 L 484 828 Q 484 836 492 836 L 520 836" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 802 522 L 802 782 Q 802 790 794 790 L 765 790" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="review_agent" data-edge-to="llm_api" data-edge-label="审校推理" data-edge-key="26" data-edge-id="c_rev_llm" data-composition-points="802,522;802,790;765,790" data-composition-crossover="halo" data-composition-independent="true" d="M 802 522 L 802 782 Q 802 790 794 790 L 765 790" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:27">
-          <path data-graph-role="automatic-crossover-underlay" d="M 635 576 L 635 820" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="chat_planner" data-edge-to="llm_gateway" data-edge-label="大纲推理" data-edge-key="27" data-edge-id="c_plan_llm" data-composition-points="635,576;635,820" data-composition-crossover="halo" data-composition-independent="true" d="M 635 576 L 635 820" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:28">
-          <path data-graph-role="automatic-crossover-underlay" d="M 792 576 L 792 828 Q 792 836 784 836 L 750 836" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="review_agent" data-edge-to="llm_gateway" data-edge-label="终审推理" data-edge-key="28" data-edge-id="c_rev_llm" data-composition-points="792,576;792,836;750,836" data-composition-crossover="halo" data-composition-independent="true" d="M 792 576 L 792 828 Q 792 836 784 836 L 750 836" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:29">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1010 547 L 994 547 Q 986 547 986 555 L 986 849 Q 986 857 978 857 L 750 857" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="executor_agent" data-edge-to="llm_gateway" data-edge-label="并行写作推理" data-edge-key="29" data-edge-id="c_exec_llm" data-composition-points="1010,547;986,547;986,857;750,857" data-composition-crossover="halo" data-composition-independent="true" d="M 1010 547 L 994 547 Q 986 547 986 555 L 986 849 Q 986 857 978 857 L 750 857" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1024 493 L 994 493 Q 986 493 986 501 L 986 800 Q 986 808 978 808 L 765 808" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="executor_agent" data-edge-to="llm_api" data-edge-label="章节推理" data-edge-key="27" data-edge-id="c_exec_llm" data-composition-points="1024,493;986,493;986,808;765,808" data-composition-crossover="halo" data-composition-independent="true" d="M 1024 493 L 994 493 Q 986 493 986 501 L 986 800 Q 986 808 978 808 L 765 808" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-web_client" data-node-id="web_client" data-node-label="Monaco Editor 工作台" tabindex="0" role="button" aria-label="聚焦Monaco Editor 工作台，大纲微调 · SSE · Diff · 导出, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="大纲微调 · SSE · Diff · 导出" data-node-context="架构组件">
-          <title>Monaco Editor 工作台 · 大纲微调 · SSE · Diff · 导出 · 架构组件</title>
-          <rect x="40" y="36" width="200" height="66" rx="8" class="c-mask"/>
-          <rect x="40" y="36" width="200" height="66" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(46 42) scale(0.6875)">
+        <g id="node-web_client" data-node-id="web_client" data-node-label="Monaco Editor 前端" tabindex="0" role="button" aria-label="聚焦Monaco Editor 前端，大纲微调 · SSE · 局部改写/Diff, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="大纲微调 · SSE · 局部改写/Diff" data-node-context="架构组件">
+          <title>Monaco Editor 前端 · 大纲微调 · SSE · 局部改写/Diff · 架构组件</title>
+          <rect x="360" y="32" width="225" height="68" rx="8" class="c-mask"/>
+          <rect x="360" y="32" width="225" height="68" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(366 38) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="140" y="67" class="t-primary" font-size="12.6" font-weight="600" text-anchor="middle">Monaco Editor 工作台</text>
-        <text data-detail="context" x="140" y="83" class="t-muted" font-size="10.5" text-anchor="middle">大纲微调 · SSE · Diff · 导出</text>
+          <text data-node-label="" data-detail-anchor="" x="472.5" y="64" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Monaco Editor 前端</text>
+        <text data-detail="context" x="472.5" y="80" class="t-muted" font-size="10.5" text-anchor="middle">大纲微调 · SSE · 局部改写/Diff</text>
         </g>
 
-        <g id="node-api_gateway" data-node-id="api_gateway" data-node-label="Nginx / API 网关集群" tabindex="0" role="button" aria-label="聚焦Nginx / API 网关集群，LB · 限流熔断 · SSE 透传, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="LB · 限流熔断 · SSE 透传" data-node-tag="高可用入口" data-node-context="架构组件">
-          <title>Nginx / API 网关集群 · LB · 限流熔断 · SSE 透传 · 架构组件 · 高可用入口</title>
-          <rect x="340" y="36" width="210" height="72" rx="8" class="c-mask"/>
-          <rect x="340" y="36" width="210" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(346 42) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="445" y="70" class="t-primary" font-size="13.5" font-weight="600" text-anchor="middle">Nginx / API 网关集群</text>
-        <text data-detail="context" x="445" y="86" class="t-muted" font-size="10.5" text-anchor="middle">LB · 限流熔断 · SSE 透传</text>
-        <text data-detail="fine" x="445" y="100" class="t-cloud" font-size="7" text-anchor="middle">高可用入口</text>
-        </g>
-
-        <g id="node-mysql" data-node-id="mysql" data-node-label="MySQL 状态库" tabindex="0" role="button" aria-label="聚焦MySQL 状态库，两级状态机 · 乐观锁 version, 核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）" aria-pressed="false" data-node-kind="database" data-node-sublabel="两级状态机 · 乐观锁 version" data-node-tag="Step1 唯一事实源" data-node-context="核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）">
-          <title>MySQL 状态库 · 两级状态机 · 乐观锁 version · 核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis） · Step1 唯一事实源</title>
-          <rect x="680" y="32" width="220" height="72" rx="8" class="c-mask"/>
-          <rect x="680" y="32" width="220" height="72" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(686 38) scale(0.6875)">
+        <g id="node-mysql" data-node-id="mysql" data-node-label="MySQL（唯一真源）" tabindex="0" role="button" aria-label="聚焦MySQL（唯一真源），两级状态机 · run_version · 条件更新, 状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）" aria-pressed="false" data-node-kind="database" data-node-sublabel="两级状态机 · run_version · 条件更新" data-node-tag="状态与幂等真源" data-node-context="状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）">
+          <title>MySQL（唯一真源） · 两级状态机 · run_version · 条件更新 · 状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知） · 状态与幂等真源</title>
+          <rect x="710" y="32" width="230" height="74" rx="8" class="c-mask"/>
+          <rect x="710" y="32" width="230" height="74" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(716 38) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="790" y="66" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MySQL 状态库</text>
-        <text data-detail="context" x="790" y="82" class="t-muted" font-size="10.5" text-anchor="middle">两级状态机 · 乐观锁 version</text>
-        <text data-detail="fine" x="790" y="96" class="t-database" font-size="7" text-anchor="middle">Step1 唯一事实源</text>
+          <text data-node-label="" data-detail-anchor="" x="825" y="67" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL（唯一真源）</text>
+        <text data-detail="context" x="825" y="83" class="t-muted" font-size="10.5" text-anchor="middle">两级状态机 · run_version · 条件更新</text>
+        <text data-detail="fine" x="825" y="98" class="t-database" font-size="7" text-anchor="middle">状态与幂等真源</text>
         </g>
 
-        <g id="node-redisson" data-node-id="redisson" data-node-label="Redisson 章节级锁" tabindex="0" role="button" aria-label="聚焦Redisson 章节级锁，tryLock(chId) · Watchdog 续期, 核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）" aria-pressed="false" data-node-kind="security" data-node-sublabel="tryLock(chId) · Watchdog 续期" data-node-context="核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）">
-          <title>Redisson 章节级锁 · tryLock(chId) · Watchdog 续期 · 核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）</title>
-          <rect x="1030" y="32" width="220" height="68" rx="8" class="c-mask"/>
-          <rect x="1030" y="32" width="220" height="68" rx="8" class="c-security" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1036 38) scale(0.6875)">
+        <g id="node-redisson" data-node-id="redisson" data-node-label="Redisson 章节锁" tabindex="0" role="button" aria-label="聚焦Redisson 章节锁，lock:ch · Watchdog · 仅并发互斥, 状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）" aria-pressed="false" data-node-kind="security" data-node-sublabel="lock:ch · Watchdog · 仅并发互斥" data-node-context="状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）">
+          <title>Redisson 章节锁 · lock:ch · Watchdog · 仅并发互斥 · 状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）</title>
+          <rect x="1070" y="32" width="225" height="68" rx="8" class="c-mask"/>
+          <rect x="1070" y="32" width="225" height="68" rx="8" class="c-security" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1076 38) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1140" y="64" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redisson 章节级锁</text>
-        <text data-detail="context" x="1140" y="80" class="t-muted" font-size="10.5" text-anchor="middle">tryLock(chId) · Watchdog 续期</text>
+          <text data-node-label="" data-detail-anchor="" x="1182.5" y="64" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redisson 章节锁</text>
+        <text data-detail="context" x="1182.5" y="80" class="t-muted" font-size="10.5" text-anchor="middle">lock:ch · Watchdog · 仅并发互斥</text>
         </g>
 
-        <g id="node-redis" data-node-id="redis" data-node-label="Redis 集群" tabindex="0" role="button" aria-label="聚焦Redis 集群，Hash 进度 · SCARD==N · Pub/Sub, 核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）" aria-pressed="false" data-node-kind="database" data-node-sublabel="Hash 进度 · SCARD==N · Pub/Sub" data-node-tag="Step2 跨实例 SSE" data-node-context="核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）">
-          <title>Redis 集群 · Hash 进度 · SCARD==N · Pub/Sub · 核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis） · Step2 跨实例 SSE</title>
-          <rect x="680" y="148" width="220" height="72" rx="8" class="c-mask"/>
-          <rect x="680" y="148" width="220" height="72" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(686 154) scale(0.6875)">
+        <g id="node-redis" data-node-id="redis" data-node-label="Redis 缓存与通知" tabindex="0" role="button" aria-label="聚焦Redis 缓存与通知，进度缓存 · 启停标记 · Pub/Sub, 状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）" aria-pressed="false" data-node-kind="database" data-node-sublabel="进度缓存 · 启停标记 · Pub/Sub" data-node-tag="非持久通知" data-node-context="状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）">
+          <title>Redis 缓存与通知 · 进度缓存 · 启停标记 · Pub/Sub · 状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知） · 非持久通知</title>
+          <rect x="710" y="148" width="230" height="74" rx="8" class="c-mask"/>
+          <rect x="710" y="148" width="230" height="74" rx="8" class="c-database" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(716 154) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="790" y="182" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redis 集群</text>
-        <text data-detail="context" x="790" y="198" class="t-muted" font-size="10.5" text-anchor="middle">Hash 进度 · SCARD==N · Pub/Sub</text>
-        <text data-detail="fine" x="790" y="212" class="t-database" font-size="7" text-anchor="middle">Step2 跨实例 SSE</text>
+          <text data-node-label="" data-detail-anchor="" x="825" y="183" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redis 缓存与通知</text>
+        <text data-detail="context" x="825" y="199" class="t-muted" font-size="10.5" text-anchor="middle">进度缓存 · 启停标记 · Pub/Sub</text>
+        <text data-detail="fine" x="825" y="214" class="t-database" font-size="7" text-anchor="middle">非持久通知</text>
         </g>
 
         <g id="node-minio" data-node-id="minio" data-node-label="MinIO 对象存储" tabindex="0" role="button" aria-label="聚焦MinIO 对象存储，原始资料 · 模板 · 图表 · 导出, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="原始资料 · 模板 · 图表 · 导出" data-node-context="架构组件">
           <title>MinIO 对象存储 · 原始资料 · 模板 · 图表 · 导出 · 架构组件</title>
-          <rect x="40" y="272" width="200" height="70" rx="8" class="c-mask"/>
-          <rect x="40" y="272" width="200" height="70" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(46 278) scale(0.6875)">
+          <rect x="40" y="212" width="205" height="72" rx="8" class="c-mask"/>
+          <rect x="40" y="212" width="205" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(46 218) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="140" y="305" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MinIO 对象存储</text>
-        <text data-detail="context" x="140" y="321" class="t-muted" font-size="10.5" text-anchor="middle">原始资料 · 模板 · 图表 · 导出</text>
+          <text data-node-label="" data-detail-anchor="" x="142.5" y="246" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MinIO 对象存储</text>
+        <text data-detail="context" x="142.5" y="262" class="t-muted" font-size="10.5" text-anchor="middle">原始资料 · 模板 · 图表 · 导出</text>
         </g>
 
-        <g id="node-orch_api" data-node-id="orch_api" data-node-label="编排网关集群 (实例 A…)" tabindex="0" role="button" aria-label="聚焦编排网关集群 (实例 A…)，持有 SseEmitter · 启停 · 模板, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="持有 SseEmitter · 启停 · 模板" data-node-tag="Spring Boot 网关" data-node-context="架构组件">
-          <title>编排网关集群 (实例 A…) · 持有 SseEmitter · 启停 · 模板 · 架构组件 · Spring Boot 网关</title>
-          <rect x="340" y="268" width="210" height="76" rx="8" class="c-mask"/>
-          <rect x="340" y="268" width="210" height="76" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(346 274) scale(0.6875)">
+        <g id="node-spring_web" data-node-id="spring_web" data-node-label="Spring Boot 编排服务" tabindex="0" role="button" aria-label="聚焦Spring Boot 编排服务，HTTP / SseEmitter · 启停 · 投递, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="HTTP / SseEmitter · 启停 · 投递" data-node-tag="业务控制与接入" data-node-context="架构组件">
+          <title>Spring Boot 编排服务 · HTTP / SseEmitter · 启停 · 投递 · 架构组件 · 业务控制与接入</title>
+          <rect x="360" y="232" width="225" height="84" rx="8" class="c-mask"/>
+          <rect x="360" y="232" width="225" height="84" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(366 238) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="445" y="304" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">编排网关集群 (实例 A…)</text>
-        <text data-detail="context" x="445" y="320" class="t-muted" font-size="10.5" text-anchor="middle">持有 SseEmitter · 启停 · 模板</text>
-        <text data-detail="fine" x="445" y="336" class="t-backend" font-size="7" text-anchor="middle">Spring Boot 网关</text>
+          <text data-node-label="" data-detail-anchor="" x="472.5" y="272" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Spring Boot 编排服务</text>
+        <text data-detail="context" x="472.5" y="288" class="t-muted" font-size="10.5" text-anchor="middle">HTTP / SseEmitter · 启停 · 投递</text>
+        <text data-detail="fine" x="472.5" y="308" class="t-backend" font-size="7" text-anchor="middle">业务控制与接入</text>
         </g>
 
-        <g id="node-rocketmq" data-node-id="rocketmq" data-node-label="RocketMQ 调度总线" tabindex="0" role="button" aria-label="聚焦RocketMQ 调度总线，CHAPTER ×12 · 解析 · REVIEW · DLQ, 架构组件" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="CHAPTER ×12 · 解析 · REVIEW · DLQ" data-node-tag="独立消息中间件" data-node-context="架构组件">
-          <title>RocketMQ 调度总线 · CHAPTER ×12 · 解析 · REVIEW · DLQ · 架构组件 · 独立消息中间件</title>
-          <rect x="680" y="286" width="220" height="76" rx="8" class="c-mask"/>
-          <rect x="680" y="286" width="220" height="76" rx="8" class="c-messagebus" data-animate="node" style="--step:8" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(686 292) scale(0.6875)">
+        <g id="node-rocketmq" data-node-id="rocketmq" data-node-label="RocketMQ" tabindex="0" role="button" aria-label="聚焦RocketMQ，章节 / 解析 / 审校 · 重试 / DLQ, 架构组件" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="章节 / 解析 / 审校 · 重试 / DLQ" data-node-tag="Topic 隔离" data-node-context="架构组件">
+          <title>RocketMQ · 章节 / 解析 / 审校 · 重试 / DLQ · 架构组件 · Topic 隔离</title>
+          <rect x="710" y="290" width="230" height="74" rx="8" class="c-mask"/>
+          <rect x="710" y="290" width="230" height="74" rx="8" class="c-messagebus" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(716 296) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="790" y="322" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">RocketMQ 调度总线</text>
-        <text data-detail="context" x="790" y="338" class="t-muted" font-size="9" text-anchor="middle">CHAPTER ×12 · 解析 · REVIEW · DLQ</text>
-        <text data-detail="fine" x="790" y="354" class="t-messagebus" font-size="7" text-anchor="middle">独立消息中间件</text>
+          <text data-node-label="" data-detail-anchor="" x="825" y="325" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">RocketMQ</text>
+        <text data-detail="context" x="825" y="341" class="t-muted" font-size="10.5" text-anchor="middle">章节 / 解析 / 审校 · 重试 / DLQ</text>
+        <text data-detail="fine" x="825" y="356" class="t-messagebus" font-size="7" text-anchor="middle">Topic 隔离</text>
         </g>
 
-        <g id="node-consumer_b" data-node-id="consumer_b" data-node-label="Consumer 实例 B (Ch 1…6)" tabindex="0" role="button" aria-label="聚焦Consumer 实例 B (Ch 1…6)，章节并行消费 · 独立 HTTP 池, Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="章节并行消费 · 独立 HTTP 池" data-node-context="Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）">
-          <title>Consumer 实例 B (Ch 1…6) · 章节并行消费 · 独立 HTTP 池 · Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）</title>
-          <rect x="1030" y="286" width="220" height="64" rx="8" class="c-mask"/>
-          <rect x="1030" y="286" width="220" height="64" rx="8" class="c-backend" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1036 292) scale(0.6875)">
+        <g id="node-spring_consumer" data-node-id="spring_consumer" data-node-label="Spring Boot 消费服务" tabindex="0" role="button" aria-label="聚焦Spring Boot 消费服务，均衡消费 · 同步调 AI 后 ACK, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="均衡消费 · 同步调 AI 后 ACK" data-node-tag="单篇 ≤12 章并行" data-node-context="架构组件">
+          <title>Spring Boot 消费服务 · 均衡消费 · 同步调 AI 后 ACK · 架构组件 · 单篇 ≤12 章并行</title>
+          <rect x="1060" y="240" width="245" height="92" rx="8" class="c-mask"/>
+          <rect x="1060" y="240" width="245" height="92" rx="8" class="c-backend" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1066 246) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1140" y="316" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Consumer 实例 B (Ch 1…6)</text>
-        <text data-detail="context" x="1140" y="332" class="t-muted" font-size="10.5" text-anchor="middle">章节并行消费 · 独立 HTTP 池</text>
+          <text data-node-label="" data-detail-anchor="" x="1182.5" y="284" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Spring Boot 消费服务</text>
+        <text data-detail="context" x="1182.5" y="300" class="t-muted" font-size="10.5" text-anchor="middle">均衡消费 · 同步调 AI 后 ACK</text>
+        <text data-detail="fine" x="1182.5" y="324" class="t-backend" font-size="7" text-anchor="middle">单篇 ≤12 章并行</text>
         </g>
 
-        <g id="node-consumer_c" data-node-id="consumer_c" data-node-label="Consumer 实例 C (Ch 7…12)" tabindex="0" role="button" aria-label="聚焦Consumer 实例 C (Ch 7…12)，章节/解析/终审 · 独立 HTTP 池, Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="章节/解析/终审 · 独立 HTTP 池" data-node-context="Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）">
-          <title>Consumer 实例 C (Ch 7…12) · 章节/解析/终审 · 独立 HTTP 池 · Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）</title>
-          <rect x="1030" y="368" width="220" height="64" rx="8" class="c-mask"/>
-          <rect x="1030" y="368" width="220" height="64" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1036 374) scale(0.6875)">
+        <g id="node-chart_repl" data-node-id="chart_repl" data-node-label="图表生成 &amp; Python REPL" tabindex="0" role="button" aria-label="聚焦图表生成 &amp; Python REPL，受限沙箱绘图 · 上传 MinIO, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="受限沙箱绘图 · 上传 MinIO" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>图表生成 &amp; Python REPL · 受限沙箱绘图 · 上传 MinIO · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）</title>
+          <rect x="40" y="456" width="196" height="66" rx="8" class="c-mask"/>
+          <rect x="40" y="456" width="196" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 462) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1140" y="398" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Consumer 实例 C (Ch 7…12)</text>
-        <text data-detail="context" x="1140" y="414" class="t-muted" font-size="10.5" text-anchor="middle">章节/解析/终审 · 独立 HTTP 池</text>
+          <text data-node-label="" data-detail-anchor="" x="138" y="487" class="t-primary" font-size="11.2" font-weight="600" text-anchor="middle">图表生成 &amp; Python REPL</text>
+        <text data-detail="context" x="138" y="503" class="t-muted" font-size="10.5" text-anchor="middle">受限沙箱绘图 · 上传 MinIO</text>
         </g>
 
-        <g id="node-chart_repl" data-node-id="chart_repl" data-node-label="图表生成 &amp; Python REPL" tabindex="0" role="button" aria-label="聚焦图表生成 &amp; Python REPL，隔离沙箱绘图 · 插图入库, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="隔离沙箱绘图 · 插图入库" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>图表生成 &amp; Python REPL · 隔离沙箱绘图 · 插图入库 · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）</title>
-          <rect x="40" y="510" width="190" height="66" rx="8" class="c-mask"/>
-          <rect x="40" y="510" width="190" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 516) scale(0.6875)">
+        <g id="node-editor_agent" data-node-id="editor_agent" data-node-label="Editor 后编辑模块" tabindex="0" role="button" aria-label="聚焦Editor 后编辑模块，选中改写 · 局部扩写 · Diff, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="选中改写 · 局部扩写 · Diff" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>Editor 后编辑模块 · 选中改写 · 局部扩写 · Diff · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）</title>
+          <rect x="300" y="456" width="196" height="66" rx="8" class="c-mask"/>
+          <rect x="300" y="456" width="196" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(306 462) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="135" y="541" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">图表生成 &amp; Python REPL</text>
-        <text data-detail="context" x="135" y="557" class="t-muted" font-size="10.5" text-anchor="middle">隔离沙箱绘图 · 插图入库</text>
+          <text data-node-label="" data-detail-anchor="" x="398" y="487" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Editor 后编辑模块</text>
+        <text data-detail="context" x="398" y="503" class="t-muted" font-size="10.5" text-anchor="middle">选中改写 · 局部扩写 · Diff</text>
         </g>
 
-        <g id="node-editor_agent" data-node-id="editor_agent" data-node-label="Editor 后编辑 Agent" tabindex="0" role="button" aria-label="聚焦Editor 后编辑 Agent，选中改写 · 局部扩写 · Diff, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="选中改写 · 局部扩写 · Diff" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>Editor 后编辑 Agent · 选中改写 · 局部扩写 · Diff · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）</title>
-          <rect x="306" y="510" width="194" height="66" rx="8" class="c-mask"/>
-          <rect x="306" y="510" width="194" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(312 516) scale(0.6875)">
+        <g id="node-planner_agent" data-node-id="planner_agent" data-node-label="主对话 &amp; Planner" tabindex="0" role="button" aria-label="聚焦主对话 &amp; Planner，意图协调 · 模板解析 · 大纲, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="意图协调 · 模板解析 · 大纲" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>主对话 &amp; Planner · 意图协调 · 模板解析 · 大纲 · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）</title>
+          <rect x="540" y="456" width="204" height="66" rx="8" class="c-mask"/>
+          <rect x="540" y="456" width="204" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(546 462) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="403" y="541" class="t-primary" font-size="12.8" font-weight="600" text-anchor="middle">Editor 后编辑 Agent</text>
-        <text data-detail="context" x="403" y="557" class="t-muted" font-size="10.5" text-anchor="middle">选中改写 · 局部扩写 · Diff</text>
+          <text data-node-label="" data-detail-anchor="" x="642" y="487" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">主对话 &amp; Planner</text>
+        <text data-detail="context" x="642" y="503" class="t-muted" font-size="10.5" text-anchor="middle">意图协调 · 模板解析 · 大纲</text>
         </g>
 
-        <g id="node-chat_planner" data-node-id="chat_planner" data-node-label="主对话 &amp; Planner Agent" tabindex="0" role="button" aria-label="聚焦主对话 &amp; Planner Agent，意图协调 · 模板解析 · 大纲, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="意图协调 · 模板解析 · 大纲" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>主对话 &amp; Planner Agent · 意图协调 · 模板解析 · 大纲 · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）</title>
-          <rect x="536" y="510" width="204" height="66" rx="8" class="c-mask"/>
-          <rect x="536" y="510" width="204" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(542 516) scale(0.6875)">
+        <g id="node-review_agent" data-node-id="review_agent" data-node-label="Review 审查模块" tabindex="0" role="button" aria-label="聚焦Review 审查模块，全篇连贯性 · 逻辑一致性, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="全篇连贯性 · 逻辑一致性" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>Review 审查模块 · 全篇连贯性 · 逻辑一致性 · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）</title>
+          <rect x="786" y="456" width="196" height="66" rx="8" class="c-mask"/>
+          <rect x="786" y="456" width="196" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(792 462) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="638" y="541" class="t-primary" font-size="11.8" font-weight="600" text-anchor="middle">主对话 &amp; Planner Agent</text>
-        <text data-detail="context" x="638" y="557" class="t-muted" font-size="10.5" text-anchor="middle">意图协调 · 模板解析 · 大纲</text>
+          <text data-node-label="" data-detail-anchor="" x="884" y="487" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Review 审查模块</text>
+        <text data-detail="context" x="884" y="503" class="t-muted" font-size="10.5" text-anchor="middle">全篇连贯性 · 逻辑一致性</text>
         </g>
 
-        <g id="node-review_agent" data-node-id="review_agent" data-node-label="Review 审查 Agent" tabindex="0" role="button" aria-label="聚焦Review 审查 Agent，全篇连贯性 · 逻辑一致性, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="全篇连贯性 · 逻辑一致性" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>Review 审查 Agent · 全篇连贯性 · 逻辑一致性 · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）</title>
-          <rect x="776" y="510" width="196" height="66" rx="8" class="c-mask"/>
-          <rect x="776" y="510" width="196" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(782 516) scale(0.6875)">
+        <g id="node-executor_agent" data-node-id="executor_agent" data-node-label="Executor 写作模块" tabindex="0" role="button" aria-label="聚焦Executor 写作模块，单章并行写作 · 溯源/绘图, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="单章并行写作 · 溯源/绘图" data-node-tag="无状态 HTTP" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>Executor 写作模块 · 单章并行写作 · 溯源/绘图 · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ） · 无状态 HTTP</title>
+          <rect x="1024" y="456" width="210" height="74" rx="8" class="c-mask"/>
+          <rect x="1024" y="456" width="210" height="74" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1030 462) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="874" y="541" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Review 审查 Agent</text>
-        <text data-detail="context" x="874" y="557" class="t-muted" font-size="10.5" text-anchor="middle">全篇连贯性 · 逻辑一致性</text>
+          <text data-node-label="" data-detail-anchor="" x="1129" y="491" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Executor 写作模块</text>
+        <text data-detail="context" x="1129" y="507" class="t-muted" font-size="10.5" text-anchor="middle">单章并行写作 · 溯源/绘图</text>
+        <text data-detail="fine" x="1129" y="522" class="t-backend" font-size="7" text-anchor="middle">无状态 HTTP</text>
         </g>
 
-        <g id="node-executor_agent" data-node-id="executor_agent" data-node-label="Executor 写作集群 (×12)" tabindex="0" role="button" aria-label="聚焦Executor 写作集群 (×12)，分章节并行写作 · 溯源/绘图, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="分章节并行写作 · 溯源/绘图" data-node-tag="无状态多副本" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>Executor 写作集群 (×12) · 分章节并行写作 · 溯源/绘图 · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ） · 无状态多副本</title>
-          <rect x="1010" y="510" width="215" height="74" rx="8" class="c-mask"/>
-          <rect x="1010" y="510" width="215" height="74" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1016 516) scale(0.6875)">
+        <g id="node-ingest_service" data-node-id="ingest_service" data-node-label="MinerU 解析与入库" tabindex="0" role="button" aria-label="聚焦MinerU 解析与入库，拉取原文件 · 切片元数据 · 写双库, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="拉取原文件 · 切片元数据 · 写双库" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>MinerU 解析与入库 · 拉取原文件 · 切片元数据 · 写双库 · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）</title>
+          <rect x="1280" y="456" width="215" height="66" rx="8" class="c-mask"/>
+          <rect x="1280" y="456" width="215" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1286 462) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1117.5" y="545" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Executor 写作集群 (×12)</text>
-        <text data-detail="context" x="1117.5" y="561" class="t-muted" font-size="10.5" text-anchor="middle">分章节并行写作 · 溯源/绘图</text>
-        <text data-detail="fine" x="1117.5" y="576" class="t-backend" font-size="7" text-anchor="middle">无状态多副本</text>
+          <text data-node-label="" data-detail-anchor="" x="1387.5" y="487" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MinerU 解析与入库</text>
+        <text data-detail="context" x="1387.5" y="503" class="t-muted" font-size="10.5" text-anchor="middle">拉取原文件 · 切片元数据 · 写双库</text>
         </g>
 
-        <g id="node-mineru_parser" data-node-id="mineru_parser" data-node-label="资料入库与切片服务" tabindex="0" role="button" aria-label="聚焦资料入库与切片服务，调 MinerU API · 切片溯源, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="调 MinerU API · 切片溯源" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>资料入库与切片服务 · 调 MinerU API · 切片溯源 · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）</title>
-          <rect x="1280" y="510" width="215" height="66" rx="8" class="c-mask"/>
-          <rect x="1280" y="510" width="215" height="66" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1286 516) scale(0.6875)">
+        <g id="node-rag_service" data-node-id="rag_service" data-node-label="混合 RAG 检索服务" tabindex="0" role="button" aria-label="聚焦混合 RAG 检索服务，BM25 + 向量 · RRF · Reranker, FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="BM25 + 向量 · RRF · Reranker" data-node-tag="准确率 +30%" data-node-context="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <title>混合 RAG 检索服务 · BM25 + 向量 · RRF · Reranker · FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ） · 准确率 +30%</title>
+          <rect x="1024" y="608" width="210" height="74" rx="8" class="c-mask"/>
+          <rect x="1024" y="608" width="210" height="74" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1030 614) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1387.5" y="541" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">资料入库与切片服务</text>
-        <text data-detail="context" x="1387.5" y="557" class="t-muted" font-size="10.5" text-anchor="middle">调 MinerU API · 切片溯源</text>
+          <text data-node-label="" data-detail-anchor="" x="1129" y="643" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">混合 RAG 检索服务</text>
+        <text data-detail="context" x="1129" y="659" class="t-muted" font-size="10.5" text-anchor="middle">BM25 + 向量 · RRF · Reranker</text>
+        <text data-detail="fine" x="1129" y="674" class="t-backend" font-size="7" text-anchor="middle">准确率 +30%</text>
         </g>
 
-        <g id="node-rag_service" data-node-id="rag_service" data-node-label="资料/模板混合 RAG" tabindex="0" role="button" aria-label="聚焦资料/模板混合 RAG，双路召回 · RRF · Reranker, FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="双路召回 · RRF · Reranker" data-node-tag="准确率 +30%" data-node-context="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <title>资料/模板混合 RAG · 双路召回 · RRF · Reranker · FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ） · 准确率 +30%</title>
-          <rect x="1010" y="658" width="215" height="74" rx="8" class="c-mask"/>
-          <rect x="1010" y="658" width="215" height="74" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1016 664) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="1117.5" y="693" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">资料/模板混合 RAG</text>
-        <text data-detail="context" x="1117.5" y="709" class="t-muted" font-size="10.5" text-anchor="middle">双路召回 · RRF · Reranker</text>
-        <text data-detail="fine" x="1117.5" y="724" class="t-backend" font-size="7" text-anchor="middle">准确率 +30%</text>
-        </g>
-
-        <g id="node-llm_gateway" data-node-id="llm_gateway" data-node-label="多模型 LLM 网关" tabindex="0" role="button" aria-label="聚焦多模型 LLM 网关，主备 Fallback · 429/5xx 退避, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="主备 Fallback · 429/5xx 退避" data-node-tag="统一高可用推理" data-node-context="架构组件">
-          <title>多模型 LLM 网关 · 主备 Fallback · 429/5xx 退避 · 架构组件 · 统一高可用推理</title>
-          <rect x="520" y="820" width="230" height="74" rx="8" class="c-mask"/>
-          <rect x="520" y="820" width="230" height="74" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(526 826) scale(0.6875)">
+        <g id="node-llm_api" data-node-id="llm_api" data-node-label="外部 LLM API" tabindex="0" role="button" aria-label="聚焦外部 LLM API，模型推理 · 超时与有限重试, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="模型推理 · 超时与有限重试" data-node-context="架构组件">
+          <title>外部 LLM API · 模型推理 · 超时与有限重试 · 架构组件</title>
+          <rect x="540" y="774" width="225" height="68" rx="8" class="c-mask"/>
+          <rect x="540" y="774" width="225" height="68" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(546 780) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="635" y="855" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">多模型 LLM 网关</text>
-        <text data-detail="context" x="635" y="871" class="t-muted" font-size="10.5" text-anchor="middle">主备 Fallback · 429/5xx 退避</text>
-        <text data-detail="fine" x="635" y="886" class="t-external" font-size="7" text-anchor="middle">统一高可用推理</text>
+          <text data-node-label="" data-detail-anchor="" x="652.5" y="806" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">外部 LLM API</text>
+        <text data-detail="context" x="652.5" y="822" class="t-muted" font-size="10.5" text-anchor="middle">模型推理 · 超时与有限重试</text>
         </g>
 
-        <g id="node-es_bm25" data-node-id="es_bm25" data-node-label="Elasticsearch" tabindex="0" role="button" aria-label="聚焦Elasticsearch，BM25 词法与专词召回, 双路混合检索引擎（BM25 + Dense）" aria-pressed="false" data-node-kind="database" data-node-sublabel="BM25 词法与专词召回" data-node-context="双路混合检索引擎（BM25 + Dense）">
-          <title>Elasticsearch · BM25 词法与专词召回 · 双路混合检索引擎（BM25 + Dense）</title>
-          <rect x="1010" y="820" width="205" height="64" rx="8" class="c-mask"/>
-          <rect x="1010" y="820" width="205" height="64" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1016 826) scale(0.6875)">
+        <g id="node-es_bm25" data-node-id="es_bm25" data-node-label="Elasticsearch" tabindex="0" role="button" aria-label="聚焦Elasticsearch，BM25 词法与专词召回, 双路混合检索引擎（BM25 + 向量）" aria-pressed="false" data-node-kind="database" data-node-sublabel="BM25 词法与专词召回" data-node-context="双路混合检索引擎（BM25 + 向量）">
+          <title>Elasticsearch · BM25 词法与专词召回 · 双路混合检索引擎（BM25 + 向量）</title>
+          <rect x="1024" y="774" width="205" height="64" rx="8" class="c-mask"/>
+          <rect x="1024" y="774" width="205" height="64" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1030 780) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1112.5" y="850" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Elasticsearch</text>
-        <text data-detail="context" x="1112.5" y="866" class="t-muted" font-size="10.5" text-anchor="middle">BM25 词法与专词召回</text>
+          <text data-node-label="" data-detail-anchor="" x="1126.5" y="804" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Elasticsearch</text>
+        <text data-detail="context" x="1126.5" y="820" class="t-muted" font-size="10.5" text-anchor="middle">BM25 词法与专词召回</text>
         </g>
 
-        <g id="node-qdrant" data-node-id="qdrant" data-node-label="Qdrant 向量库" tabindex="0" role="button" aria-label="聚焦Qdrant 向量库，Dense 稠密语义召回, 双路混合检索引擎（BM25 + Dense）" aria-pressed="false" data-node-kind="database" data-node-sublabel="Dense 稠密语义召回" data-node-context="双路混合检索引擎（BM25 + Dense）">
-          <title>Qdrant 向量库 · Dense 稠密语义召回 · 双路混合检索引擎（BM25 + Dense）</title>
-          <rect x="1280" y="820" width="215" height="64" rx="8" class="c-mask"/>
-          <rect x="1280" y="820" width="215" height="64" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1286 826) scale(0.6875)">
+        <g id="node-qdrant" data-node-id="qdrant" data-node-label="Qdrant" tabindex="0" role="button" aria-label="聚焦Qdrant，稠密向量语义召回, 双路混合检索引擎（BM25 + 向量）" aria-pressed="false" data-node-kind="database" data-node-sublabel="稠密向量语义召回" data-node-context="双路混合检索引擎（BM25 + 向量）">
+          <title>Qdrant · 稠密向量语义召回 · 双路混合检索引擎（BM25 + 向量）</title>
+          <rect x="1280" y="774" width="215" height="64" rx="8" class="c-mask"/>
+          <rect x="1280" y="774" width="215" height="64" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1286 780) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1387.5" y="850" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Qdrant 向量库</text>
-        <text data-detail="context" x="1387.5" y="866" class="t-muted" font-size="10.5" text-anchor="middle">Dense 稠密语义召回</text>
+          <text data-node-label="" data-detail-anchor="" x="1387.5" y="804" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Qdrant</text>
+        <text data-detail="context" x="1387.5" y="820" class="t-muted" font-size="10.5" text-anchor="middle">稠密向量语义召回</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="web_client" data-edge-to="api_gateway" data-edge-label="HTTPS / 启停" data-edge-key="0" data-edge-id="c_req">
-          <rect x="256.2" y="40.95" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="290" y="50.95" class="t-edge-emphasis" font-size="9" font-weight="500" text-anchor="middle">HTTPS / 启停</text>
+        <g data-detail="context" data-edge-from="web_client" data-edge-to="spring_web" data-edge-label="HTTPS 业务 / 启停 / 重生" data-edge-key="0" data-edge-id="c_req">
+          <rect x="337.4274834437081" y="159" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="400.0274834437081" y="169" class="t-edge-emphasis" font-size="8.7" font-weight="500" text-anchor="middle">HTTPS 业务 / 启停 / 重生</text>
         </g>
-        <g data-detail="context" data-edge-from="api_gateway" data-edge-to="web_client" data-edge-label="SSE / Diff / 导出" data-edge-key="1" data-edge-id="c_sse_out">
-          <rect x="244.2" y="89" width="91.6" height="14" rx="3" class="c-mask"/>
-          <text x="290" y="99" class="t-edge-dashed" font-size="8.7" font-weight="500" text-anchor="middle">SSE / Diff / 导出</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="web_client" data-edge-label="SSE 推送（重连先查快照）" data-edge-key="1" data-edge-id="c_sse">
+          <rect x="502.3225165562894" y="157.57894736842118" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="564.9225165562893" y="167.57894736842118" class="t-edge-dashed" font-size="8" text-anchor="middle">SSE 推送（重连先查快照）</text>
         </g>
-        <g data-detail="context" data-edge-from="api_gateway" data-edge-to="orch_api" data-edge-label="LB 转发" data-edge-key="2" data-edge-id="c_lb">
-          <rect x="380.34999999999997" y="181" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="402.15" y="191" class="t-edge-emphasis" font-size="9.9" font-weight="500" text-anchor="middle">LB 转发</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="minio" data-edge-label="存原文件 / 导出" data-edge-key="2" data-edge-id="c_web_minio">
+          <rect x="261.5" y="248" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="302.5" y="258" class="t-edge-default" font-size="9.2" font-weight="500" text-anchor="middle">存原文件 / 导出</text>
         </g>
-        <g data-detail="context" data-edge-from="orch_api" data-edge-to="api_gateway" data-edge-label="SSE 实时回推" data-edge-key="3" data-edge-id="c_sse_mid">
-          <rect x="451" y="141" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="484.8" y="151" class="t-edge-dashed" font-size="9.3" font-weight="500" text-anchor="middle">SSE 实时回推</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="mysql" data-edge-label="建任务 / 启停 / 快照" data-edge-key="3" data-edge-id="c_web_mysql">
+          <rect x="533.25" y="126" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="586.25" y="136" class="t-edge-default" font-size="9" font-weight="500" text-anchor="middle">建任务 / 启停 / 快照</text>
         </g>
-        <g data-detail="context" data-edge-from="orch_api" data-edge-to="minio" data-edge-label="存资料 / 导出" data-edge-key="4" data-edge-id="c_orch_minio">
-          <rect x="253.8" y="286" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="290" y="296" class="t-edge-default" font-size="9.3" font-weight="500" text-anchor="middle">存资料 / 导出</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="redis" data-edge-label="读缓存 / 启停标记" data-edge-key="4" data-edge-id="c_web_redis">
+          <rect x="653.5" y="226" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="699.3" y="236" class="t-edge-default" font-size="9.2" font-weight="500" text-anchor="middle">读缓存 / 启停标记</text>
         </g>
-        <g data-detail="context" data-edge-from="orch_api" data-edge-to="mysql" data-edge-label="任务/大纲读写" data-edge-key="5" data-edge-id="c_orch_db">
-          <rect x="521.3" y="156" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="557.5" y="166" class="t-edge-default" font-size="9.5" font-weight="500" text-anchor="middle">任务/大纲读写</text>
+        <g data-detail="context" data-edge-from="redis" data-edge-to="spring_web" data-edge-label="Pub/Sub 实时通知" data-edge-key="5" data-edge-id="c_redis_web">
+          <rect x="516.2" y="212" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="559.6" y="222" class="t-edge-dashed" font-size="9" font-weight="500" text-anchor="middle">Pub/Sub 实时通知</text>
         </g>
-        <g data-detail="context" data-edge-from="redis" data-edge-to="orch_api" data-edge-label="Pub/Sub 推 SSE · 启停" data-edge-key="6" data-edge-id="c_redis_sse">
-          <rect x="559.6" y="221.5" width="110.8" height="14" rx="3" class="c-mask"/>
-          <text x="615" y="231.5" class="t-edge-dashed" font-size="8.6" font-weight="500" text-anchor="middle">Pub/Sub 推 SSE · 启停</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="rocketmq" data-edge-label="同步发章节 / 解析任务" data-edge-key="6" data-edge-id="c_web_mq">
+          <rect x="592.1" y="336.025" width="110.8" height="14" rx="3" class="c-mask"/>
+          <text x="647.5" y="346.025" class="t-edge-emphasis" font-size="9.1" font-weight="500" text-anchor="middle">同步发章节 / 解析任务</text>
         </g>
-        <g data-detail="context" data-edge-from="orch_api" data-edge-to="rocketmq" data-edge-label="扇出 12 章 / 解析 / 重生" data-edge-key="7" data-edge-id="c_mq_pub">
-          <rect x="552.4" y="324.05" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="615" y="334.05" class="t-edge-emphasis" font-size="8.8" font-weight="500" text-anchor="middle">扇出 12 章 / 解析 / 重生</text>
+        <g data-detail="context" data-edge-from="rocketmq" data-edge-to="spring_consumer" data-edge-label="均衡消费 / 延迟重试" data-edge-key="7" data-edge-id="c_mq_consume">
+          <rect x="957.4" y="358" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="1008" y="368" class="t-edge-emphasis" font-size="9.1" font-weight="500" text-anchor="middle">均衡消费 / 延迟重试</text>
         </g>
-        <g data-detail="context" data-edge-from="mysql" data-edge-to="redis" data-edge-label="Step2 写进度 / Set" data-edge-key="8" data-edge-id="c_db_redis">
-          <rect x="679.5999999999999" y="119" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="727.8" y="129" class="t-edge-emphasis" font-size="8.8" font-weight="500" text-anchor="middle">Step2 写进度 / Set</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="rocketmq" data-edge-label="CAS 汇聚发 Review" data-edge-key="8" data-edge-id="c_con_mq_rev">
+          <rect x="954.2" y="286" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="1000" y="296" class="t-edge-dashed" font-size="8.8" font-weight="500" text-anchor="middle">CAS 汇聚发 Review</text>
         </g>
-        <g data-detail="context" data-edge-from="redis" data-edge-to="rocketmq" data-edge-label="SCARD==N 发 Review" data-edge-key="9" data-edge-id="c_redis_rev">
-          <rect x="687.5999999999999" y="246" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="735.8" y="256" class="t-edge-dashed" font-size="8.6" font-weight="500" text-anchor="middle">SCARD==N 发 Review</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="redisson" data-edge-label="tryLock(ch) + Watchdog" data-edge-key="9" data-edge-id="c_con_lock">
+          <rect x="1188.5" y="163" width="115.6" height="14" rx="3" class="c-mask"/>
+          <text x="1246.3" y="173" class="t-edge-security" font-size="10" font-weight="500" textLength="111.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">tryLock(ch) + Watchdog</text>
         </g>
-        <g data-detail="context" data-edge-from="rocketmq" data-edge-to="consumer_b" data-edge-label="并行 Ch 1…6" data-edge-key="10" data-edge-id="c_mq_b">
-          <rect x="933.6" y="337.1" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="965" y="347.1" class="t-edge-emphasis" font-size="8" text-anchor="middle">并行 Ch 1…6</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="mysql" data-edge-label="校验 + 条件更新 + CAS" data-edge-key="10" data-edge-id="c_con_mysql">
+          <rect x="980.6" y="143.5" width="110.8" height="14" rx="3" class="c-mask"/>
+          <text x="1036" y="153.5" class="t-edge-emphasis" font-size="8.9" font-weight="500" text-anchor="middle">校验 + 条件更新 + CAS</text>
         </g>
-        <g data-detail="context" data-edge-from="rocketmq" data-edge-to="consumer_c" data-edge-label="并行 Ch 7…12 / 解析" data-edge-key="11" data-edge-id="c_mq_c">
-          <rect x="859.4" y="373" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="910" y="383" class="t-edge-emphasis" font-size="8" text-anchor="middle">并行 Ch 7…12 / 解析</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="redis" data-edge-label="刷新进度 + Pub/Sub" data-edge-key="11" data-edge-id="c_con_redis">
+          <rect x="926.8566037735822" y="256.3018691588786" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="975.0566037735822" y="266.3018691588786" class="t-edge-dashed" font-size="8.8" font-weight="500" text-anchor="middle">刷新进度 + Pub/Sub</text>
         </g>
-        <g data-detail="context" data-edge-from="consumer_b" data-edge-to="redisson" data-edge-label="tryLock(chId)" data-edge-key="12" data-edge-id="c_lock">
-          <rect x="1061.6" y="186" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="1097.8" y="196" class="t-edge-security" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">tryLock(chId)</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="editor_agent" data-edge-label="HTTP: 改写 / Diff" data-edge-key="12" data-edge-id="c_http_edit">
+          <rect x="366.84999999999997" y="379" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="412.65" y="389" class="t-edge-default" font-size="8.7" font-weight="500" text-anchor="middle">HTTP: 改写 / Diff</text>
         </g>
-        <g data-detail="context" data-edge-from="consumer_b" data-edge-to="mysql" data-edge-label="Double-Check + Step1 落库" data-edge-key="13" data-edge-id="c_wk_db">
-          <rect x="900" y="169.5" width="130" height="14" rx="3" class="c-mask"/>
-          <text x="965" y="179.5" class="t-edge-emphasis" font-size="8.5" font-weight="500" text-anchor="middle">Double-Check + Step1 落库</text>
+        <g data-detail="context" data-edge-from="spring_web" data-edge-to="planner_agent" data-edge-label="HTTP: 对话 / 规划大纲" data-edge-key="13" data-edge-id="c_http_plan">
+          <rect x="562" y="379" width="110.8" height="14" rx="3" class="c-mask"/>
+          <text x="617.4" y="389" class="t-edge-emphasis" font-size="8.9" font-weight="500" text-anchor="middle">HTTP: 对话 / 规划大纲</text>
         </g>
-        <g data-detail="context" data-edge-from="orch_api" data-edge-to="editor_agent" data-edge-label="HTTP: 改写 / Diff" data-edge-key="14" data-edge-id="c_http_edit">
-          <rect x="339.34999999999997" y="420" width="91.6" height="14" rx="3" class="c-mask"/>
-          <text x="385.15" y="430" class="t-edge-default" font-size="8.7" font-weight="500" text-anchor="middle">HTTP: 改写 / Diff</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="review_agent" data-edge-label="HTTP: 同步审校" data-edge-key="14" data-edge-id="c_http_rev">
+          <rect x="986.6" y="374" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="1025.2" y="384" class="t-edge-emphasis" font-size="9.1" font-weight="500" text-anchor="middle">HTTP: 同步审校</text>
         </g>
-        <g data-detail="context" data-edge-from="orch_api" data-edge-to="chat_planner" data-edge-label="HTTP: 对话 / 规划大纲" data-edge-key="15" data-edge-id="c_http_plan">
-          <rect x="489.6" y="407" width="110.8" height="14" rx="3" class="c-mask"/>
-          <text x="545" y="417" class="t-edge-emphasis" font-size="8.9" font-weight="500" text-anchor="middle">HTTP: 对话 / 规划大纲</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="executor_agent" data-edge-label="HTTP: 同步写单章" data-edge-key="15" data-edge-id="c_http_exec">
+          <rect x="1188.5" y="387" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="1231.9" y="397" class="t-edge-emphasis" font-size="9" font-weight="500" text-anchor="middle">HTTP: 同步写单章</text>
         </g>
-        <g data-detail="context" data-edge-from="consumer_c" data-edge-to="review_agent" data-edge-label="HTTP: 全篇终审" data-edge-key="16" data-edge-id="c_http_rev">
-          <rect x="869.7637068934889" y="399.96296296296305" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="908.3637068934889" y="409.96296296296305" class="t-edge-emphasis" font-size="9.1" font-weight="500" text-anchor="middle">HTTP: 全篇终审</text>
+        <g data-detail="context" data-edge-from="spring_consumer" data-edge-to="ingest_service" data-edge-label="HTTP: 同步解析入库" data-edge-key="16" data-edge-id="c_http_parse">
+          <rect x="1339.3" y="351" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="1387.5" y="361" class="t-edge-dashed" font-size="9" font-weight="500" text-anchor="middle">HTTP: 同步解析入库</text>
         </g>
-        <g data-detail="context" data-edge-from="consumer_c" data-edge-to="executor_agent" data-edge-label="HTTP: 12 路写作" data-edge-key="17" data-edge-id="c_http_exec">
-          <rect x="1052" y="464" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="1093" y="474" class="t-edge-emphasis" font-size="8.9" font-weight="500" text-anchor="middle">HTTP: 12 路写作</text>
+        <g data-detail="context" data-edge-from="editor_agent" data-edge-to="chart_repl" data-edge-label="沙箱绘图" data-edge-key="17" data-edge-id="c_edit_repl">
+          <rect x="243.8" y="469" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="268" y="479" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">沙箱绘图</text>
         </g>
-        <g data-detail="context" data-edge-from="consumer_c" data-edge-to="mineru_parser" data-edge-label="HTTP: 限流触发解析" data-edge-key="18" data-edge-id="c_http_parse">
-          <rect x="1240" y="472" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="1288.2" y="482" class="t-edge-dashed" font-size="9" font-weight="500" text-anchor="middle">HTTP: 限流触发解析</text>
+        <g data-detail="context" data-edge-from="chart_repl" data-edge-to="minio" data-edge-label="存渲染图表" data-edge-key="18" data-edge-id="c_repl_minio">
+          <rect x="74" y="363" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="103" y="373" class="t-edge-default" font-size="9.8" font-weight="500" text-anchor="middle">存渲染图表</text>
         </g>
-        <g data-detail="context" data-edge-from="editor_agent" data-edge-to="chart_repl" data-edge-label="沙箱绘图" data-edge-key="19" data-edge-id="c_edit_repl">
-          <rect x="243.8" y="523" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="268" y="533" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">沙箱绘图</text>
+        <g data-detail="context" data-edge-from="executor_agent" data-edge-to="rag_service" data-edge-label="检索 READY 资料" data-edge-key="19" data-edge-id="c_exec_rag">
+          <rect x="1041" y="562" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="1082" y="572" class="t-edge-emphasis" font-size="9" font-weight="500" text-anchor="middle">检索 READY 资料</text>
         </g>
-        <g data-detail="context" data-edge-from="chart_repl" data-edge-to="minio" data-edge-label="存渲染图表" data-edge-key="20" data-edge-id="c_repl_minio">
-          <rect x="71" y="419" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="100" y="429" class="t-edge-default" font-size="9.8" font-weight="500" text-anchor="middle">存渲染图表</text>
+        <g data-detail="context" data-edge-from="rag_service" data-edge-to="es_bm25" data-edge-label="BM25 召回" data-edge-key="20" data-edge-id="c_rag_es">
+          <rect x="1059.2500000000002" y="721" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="1085.8500000000001" y="731" class="t-edge-emphasis" font-size="9.4" font-weight="500" text-anchor="middle">BM25 召回</text>
         </g>
-        <g data-detail="context" data-edge-from="executor_agent" data-edge-to="rag_service" data-edge-label="混合 RAG 溯源" data-edge-key="21" data-edge-id="c_exec_rag">
-          <rect x="1039.1" y="614" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="1075.3" y="624" class="t-edge-emphasis" font-size="9.2" font-weight="500" text-anchor="middle">混合 RAG 溯源</text>
+        <g data-detail="context" data-edge-from="rag_service" data-edge-to="qdrant" data-edge-label="向量召回" data-edge-key="21" data-edge-id="c_rag_qdrant">
+          <rect x="1271.8" y="700" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="1296" y="710" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">向量召回</text>
         </g>
-        <g data-detail="context" data-edge-from="rag_service" data-edge-to="es_bm25" data-edge-label="BM25 召回" data-edge-key="22" data-edge-id="c_rag_es">
-          <rect x="1045.2500000000002" y="769" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="1071.8500000000001" y="779" class="t-edge-emphasis" font-size="9.4" font-weight="500" text-anchor="middle">BM25 召回</text>
+        <g data-detail="context" data-edge-from="ingest_service" data-edge-to="es_bm25" data-edge-label="写 BM25" data-edge-key="22" data-edge-id="c_parse_es">
+          <rect x="1232.7" y="627.5" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="1254.5" y="637.5" class="t-edge-dashed" font-size="9.6" font-weight="500" text-anchor="middle">写 BM25</text>
         </g>
-        <g data-detail="context" data-edge-from="rag_service" data-edge-to="qdrant" data-edge-label="Dense 召回" data-edge-key="23" data-edge-id="c_rag_qdrant">
-          <rect x="1267" y="748" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="1296" y="758" class="t-edge-emphasis" font-size="9.3" font-weight="500" text-anchor="middle">Dense 召回</text>
+        <g data-detail="context" data-edge-from="ingest_service" data-edge-to="qdrant" data-edge-label="写向量" data-edge-key="23" data-edge-id="c_parse_qdrant">
+          <rect x="1349.6999999999998" y="641" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="1369.1" y="651" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">写向量</text>
         </g>
-        <g data-detail="context" data-edge-from="mineru_parser" data-edge-to="es_bm25" data-edge-label="写 BM25" data-edge-key="24" data-edge-id="c_parse_es">
-          <rect x="1225.7" y="684.5" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="1247.5" y="694.5" class="t-edge-dashed" font-size="9.6" font-weight="500" text-anchor="middle">写 BM25</text>
+        <g data-detail="context" data-edge-from="editor_agent" data-edge-to="llm_api" data-edge-label="改写推理" data-edge-key="24" data-edge-id="c_edit_llm">
+          <rect x="485.8" y="770" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="510" y="780" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改写推理</text>
         </g>
-        <g data-detail="context" data-edge-from="mineru_parser" data-edge-to="qdrant" data-edge-label="写向量" data-edge-key="25" data-edge-id="c_parse_qdrant">
-          <rect x="1349.6999999999998" y="691" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="1369.1" y="701" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">写向量</text>
+        <g data-detail="context" data-edge-from="planner_agent" data-edge-to="llm_api" data-edge-label="大纲推理" data-edge-key="25" data-edge-id="c_plan_llm">
+          <rect x="598.0999999999999" y="641" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="622.3" y="651" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">大纲推理</text>
         </g>
-        <g data-detail="context" data-edge-from="editor_agent" data-edge-to="llm_gateway" data-edge-label="改写推理" data-edge-key="26" data-edge-id="c_edit_llm">
-          <rect x="429.6" y="699" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="453.8" y="709" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改写推理</text>
+        <g data-detail="context" data-edge-from="review_agent" data-edge-to="llm_api" data-edge-label="审校推理" data-edge-key="26" data-edge-id="c_rev_llm">
+          <rect x="747.5999999999999" y="649" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="771.8" y="659" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">审校推理</text>
         </g>
-        <g data-detail="context" data-edge-from="chat_planner" data-edge-to="llm_gateway" data-edge-label="大纲推理" data-edge-key="27" data-edge-id="c_plan_llm">
-          <rect x="580.5999999999999" y="691" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="604.8" y="701" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">大纲推理</text>
-        </g>
-        <g data-detail="context" data-edge-from="review_agent" data-edge-to="llm_gateway" data-edge-label="终审推理" data-edge-key="28" data-edge-id="c_rev_llm">
-          <rect x="737.5999999999999" y="699" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="761.8" y="709" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">终审推理</text>
-        </g>
-        <g data-detail="context" data-edge-from="executor_agent" data-edge-to="llm_gateway" data-edge-label="并行写作推理" data-edge-key="29" data-edge-id="c_exec_llm">
-          <rect x="912.4000000000001" y="695" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="946.2" y="705" class="t-edge-emphasis" font-size="9.6" font-weight="500" text-anchor="middle">并行写作推理</text>
+        <g data-detail="context" data-edge-from="executor_agent" data-edge-to="llm_api" data-edge-label="章节推理" data-edge-key="27" data-edge-id="c_exec_llm">
+          <rect x="935.6279069767428" y="735" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="959.8279069767428" y="745" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">章节推理</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）">
-          <rect data-graph-role="structural-frame-label-mask" x="654" y="10" width="331.0774511548387" height="18" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="658" y="24.09677519354839" class="t-cloud" font-size="10.096775193548387" font-weight="600">核心状态与分布式锁基础设施（先写 MySQL · 后写 Redis）</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）">
+          <rect data-graph-role="structural-frame-label-mask" x="684" y="10" width="379.541972083871" height="18" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="688" y="24.09677519354839" class="t-cloud" font-size="10.096775193548387" font-weight="600">状态与锁基础设施（MySQL 为唯一真源 · Redis 仅缓存与实时通知）</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）">
-          <rect data-graph-role="structural-frame-label-mask" x="953.2580465161291" y="264" width="373.4839069677419" height="18" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="957.2580465161291" y="278.0967751935484" class="t-cloud" font-size="10.096775193548387" font-weight="600">Java 多实例异步消费集群（Spring Boot ×N · 章节级 12 路并行）</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="434" width="421.94842789677415" height="18" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="448.0967751935484" class="t-cloud" font-size="10.096775193548387" font-weight="600">FastAPI AI 执行层（纯无状态 · 仅通过 HTTP 通信 · 不碰业务状态库/MQ）</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）">
-          <rect data-graph-role="structural-frame-label-mask" x="14" y="488" width="373.4839069677419" height="18" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="18" y="502.0967751935484" class="t-cloud" font-size="10.096775193548387" font-weight="600">FastAPI AI 执行面（纯无状态 · HTTP API 通信 · 不直连 DB/MQ）</text>
-        </g>
-
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="3" data-composition-frame-kind="region" data-composition-frame-label="双路混合检索引擎（BM25 + Dense）">
-          <rect data-graph-role="structural-frame-label-mask" x="984" y="798" width="203.85808371612902" height="18" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="988" y="812.0967751935484" class="t-cloud" font-size="10.096775193548387" font-weight="600">双路混合检索引擎（BM25 + Dense）</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="双路混合检索引擎（BM25 + 向量）">
+          <rect data-graph-role="structural-frame-label-mask" x="998" y="752" width="197.8000186" height="18" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="1002" y="766.0967751935484" class="t-cloud" font-size="10.096775193548387" font-weight="600">双路混合检索引擎（BM25 + 向量）</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="936" class="t-primary" font-size="12" font-weight="650">图例</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="956" data-legend-width="68">
-            <rect x="40" y="947" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="956" class="t-muted" font-size="10" font-weight="500">前端</text>
+          <text x="40" y="890" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="910" data-legend-width="68">
+            <rect x="40" y="901" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="910" class="t-muted" font-size="10" font-weight="500">前端</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="130" data-legend-baseline="956" data-legend-width="68">
-            <rect x="130" y="947" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="152" y="956" class="t-muted" font-size="10" font-weight="500">后端</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="130" data-legend-baseline="910" data-legend-width="68">
+            <rect x="130" y="901" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="152" y="910" class="t-muted" font-size="10" font-weight="500">后端</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="220" data-legend-baseline="956" data-legend-width="81">
-            <rect x="220" y="947" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="242" y="956" class="t-muted" font-size="10" font-weight="500">数据库</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="220" data-legend-baseline="910" data-legend-width="81">
+            <rect x="220" y="901" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="242" y="910" class="t-muted" font-size="10" font-weight="500">数据库</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="云服务" data-legend-x="323" data-legend-baseline="956" data-legend-width="81">
-            <rect x="323" y="947" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="345" y="956" class="t-muted" font-size="10" font-weight="500">云服务</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="云服务" data-legend-x="323" data-legend-baseline="910" data-legend-width="81">
+            <rect x="323" y="901" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="345" y="910" class="t-muted" font-size="10" font-weight="500">云服务</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="安全" data-legend-x="426" data-legend-baseline="956" data-legend-width="68">
-            <rect x="426" y="947" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="448" y="956" class="t-muted" font-size="10" font-weight="500">安全</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="安全" data-legend-x="426" data-legend-baseline="910" data-legend-width="68">
+            <rect x="426" y="901" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="448" y="910" class="t-muted" font-size="10" font-weight="500">安全</text>
           </g>
-          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="消息总线" data-legend-x="516" data-legend-baseline="956" data-legend-width="93">
-            <rect x="516" y="947" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/>
-            <text x="538" y="956" class="t-muted" font-size="10" font-weight="500">消息总线</text>
+          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="消息总线" data-legend-x="516" data-legend-baseline="910" data-legend-width="93">
+            <rect x="516" y="901" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/>
+            <text x="538" y="910" class="t-muted" font-size="10" font-weight="500">消息总线</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="631" data-legend-baseline="956" data-legend-width="93">
-            <rect x="631" y="947" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="653" y="956" class="t-muted" font-size="10" font-weight="500">外部系统</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="631" data-legend-baseline="910" data-legend-width="93">
+            <rect x="631" y="901" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="653" y="910" class="t-muted" font-size="10" font-weight="500">外部系统</text>
           </g>
         </g>
       </svg>
@@ -7015,36 +6969,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>高并发：12 路章节并行与跨实例 SSE</h3>
+          <h3>并发边界与安全消费（无提前 ACK）</h3>
         </div>
         <ul>
-          <li>主对话 &amp; Planner 生成大纲确认后，RocketMQ 扇出 12 路章节由多实例 Java Consumer (B/C…) 并发拉取</li>
-          <li>Spring Boot 网关实例 A 持有 SseEmitter，经 Redis Pub/Sub 跨实例推送各章进度，消除数据库轮询</li>
-          <li>Java 经独立 HTTP 线程池调用无状态 FastAPI 计算面（万字报告 &lt; 4 分钟），双方独立扩缩容</li>
+          <li>单篇报告最多拆 12 章并发投递（非全局上限），RocketMQ CLUSTERING 自动均衡分发</li>
+          <li>消费线程内同步完成加锁、调 FastAPI、条件落库与刷新缓存后再 ACK，杜绝提前 ACK 丢任务</li>
+          <li>章节/解析/审校按 Topic 隔离，避免慢任务相互挤压；具体线程池与超时参数按负载配置</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>高可用：细粒度锁、状态收口与容错</h3>
+          <h3>状态一致、防重幂等与版本防覆盖</h3>
         </div>
         <ul>
-          <li>Redisson 按 chapterId 加章节级锁 + Watchdog 自动续期，不阻塞跨章并行且防同章重复执行</li>
-          <li>Python 不直连 DB/MQ；Java 收口先事务落库 MySQL（乐观锁 version）再写 Redis，SCARD==N 触发 Review</li>
-          <li>支持暂停/取消/恢复与 DLQ 单章重生成；LLM 网关统一提供 429/5xx 退避重试与主备 Fallback</li>
+          <li>MySQL 为唯一真源：Redisson 章节锁仅防并发互斥，锁失效由 MySQL 条件更新与 run_version 兜底</li>
+          <li>重投时若 MySQL 已 SUCCESS，不重调 LLM，仅幂等补写 Redis 缓存与通知后 ACK；单章重生成递增 run_version 拒收迟到旧结果</li>
+          <li>全章完成后以 MySQL 文档级 CAS（GENERATING→REVIEWING）确保 Review 仅发一次，Review 侧按版本幂等</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>高性能：读写分离混合 RAG 与后编辑闭环</h3>
+          <h3>SSE 断线恢复与读写分离混合 RAG</h3>
         </div>
         <ul>
-          <li>上传入 MinIO 后走 RocketMQ 限流解析队列，经 Java HTTP 调 MinerU API 离线切片双写 ES/Qdrant</li>
-          <li>ES BM25 + Qdrant 并发召回 → RRF 融合 + Cross-Encoder 精排携带 docId/page 溯源，准确率 +30%</li>
-          <li>Monaco Editor 实现类 Cursor 选中改写/局部扩写/Diff 控制，配合 Python REPL 沙箱绘图导出</li>
+          <li>SseEmitter 驻留接入实例内存，Redis Pub/Sub 仅做非持久实时通知，客户端重连先拉快照再接增量</li>
+          <li>资料上传入 MinIO 并写 MySQL PARSING，经解析队列调 MinerU 切片写 ES/Qdrant 后置 READY</li>
+          <li>检索仅查 READY 文档，BM25 + 向量双路召回经 RRF 与 Reranker 精排溯源（较纯向量提升约 30%）</li>
         </ul>
       </div>
     </div>

@@ -5,7 +5,7 @@ const projectChecks = [
   { name: /Barena/, altPrefix: /^Barena 架构/, slug: 'barena', title: 'Barena' },
   { name: /XIAOBA/, altPrefix: /^XIAOBA \(xiaobaOS\) 架构/, slug: 'xiaoba', title: 'XIAOBA' },
   { name: /GauzMem/, altPrefix: /^GauzMem 架构/, slug: 'gauzmem', title: 'GauzMem' },
-  { name: /Vibe Writing Platform/, altPrefix: /^Vibe Writing Platform 架构/, slug: 'vibe-writing', title: 'Vibe Writing Platform' },
+  { name: /Vibe Writing Platform/, altPrefix: /^Vibe Writing Platform 逻辑架构/, slug: 'vibe-writing', title: 'Vibe Writing Platform' },
 ]
 
 test('all selected projects render editorial SVG architectures and navigate to embedded in-site architecture pages', async ({ page }) => {
