@@ -1,11 +1,11 @@
 import { expect, test } from './test-utils'
 
 const projectChecks = [
-  { name: /Catena/, altPrefix: /^Catena \(OpenFlywheel\) 架构/, slug: 'catena', title: 'Catena' },
-  { name: /Barena/, altPrefix: /^Barena 架构/, slug: 'barena', title: 'Barena' },
-  { name: /XIAOBA/, altPrefix: /^XIAOBA \(xiaobaOS\) 架构/, slug: 'xiaoba', title: 'XIAOBA' },
-  { name: /GauzMem/, altPrefix: /^GauzMem 架构/, slug: 'gauzmem', title: 'GauzMem' },
   { name: /Vibe Writing Platform/, altPrefix: /^Vibe Writing Platform 逻辑架构/, slug: 'vibe-writing', title: 'Vibe Writing Platform' },
+  { name: /GauzMem/, altPrefix: /^GauzMem 架构/, slug: 'gauzmem', title: 'GauzMem' },
+  { name: /XIAOBA/, altPrefix: /^XIAOBA \(xiaobaOS\) 架构/, slug: 'xiaoba', title: 'XIAOBA' },
+  { name: /Barena/, altPrefix: /^Barena 架构/, slug: 'barena', title: 'Barena' },
+  { name: /Catena/, altPrefix: /^Catena \(OpenFlywheel\) 架构/, slug: 'catena', title: 'Catena' },
 ]
 
 test('all selected projects render editorial SVG architectures and navigate to embedded in-site architecture pages', async ({ page }) => {
@@ -34,11 +34,11 @@ test('all selected projects render editorial SVG architectures and navigate to e
     await expect(archLink).toHaveAttribute('href', new RegExp(`/projects/${item.slug}$`))
   }
 
-  // Click the currently selected project heading to enter the embedded architecture page natively
+  // Click the currently selected project heading (last in chronological order: Catena) to enter the embedded architecture page natively
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.locator('#workbench-panel h3.project-heading a').click()
-  await expect(page).toHaveURL(/\/projects\/vibe-writing$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vibe Writing Platform')
+  await expect(page).toHaveURL(/\/projects\/catena$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Catena')
   const iframe = page.locator('iframe.project-stage-frame')
   await expect(iframe).toBeVisible()
   await expect.poll(async () => {

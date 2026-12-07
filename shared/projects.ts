@@ -124,9 +124,9 @@ const projectEntries: ProjectEntry[] = [
   },
 ]
 
-// Repository creation dates, newest first. All project views share this order.
+// Chronological order, oldest first (VW -> GauzMem -> XIAOBA -> Barena -> Catena). All project views share this order.
 export const projects = projectEntries
-  .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   .map((project, index) => ({
     ...project,
     label: `${String(index + 1).padStart(2, '0')} / ${project.label}`,
