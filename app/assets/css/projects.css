@@ -7,10 +7,20 @@
   .project-positioning { color: var(--muted); font: 13px/1.6 var(--font-mono); }
   .project-showcase .diagram { flex: initial; min-height: 180px; margin-block: 12px; }
   .project-showcase .diagram-marker { width: 65px; }
+  .project-showcase .workbench-panel > a.project-architecture,
+  .project-architecture { display: block; margin-block: 16px; padding: 0; border: 1px solid var(--line); background: var(--bg); text-transform: none; transition: border-color .2s var(--ease); }
+  .project-showcase .workbench-panel > a.project-architecture:hover,
+  .project-architecture:hover { border-color: var(--accent); }
+  .project-arch-img { display: block; width: 100%; height: auto; }
+  .project-arch-dark { display: none; }
+  :root.dark .project-arch-light { display: none; }
+  :root.dark .project-arch-dark { display: block; }
+  .project-arch-hint { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; border-top: 1px solid var(--line); font: 11px/1.4 var(--font-mono); color: var(--muted); background: var(--raised); transition: color .2s var(--ease); }
+  .project-architecture:hover .project-arch-hint { color: var(--accent); }
   .project-showcase .workbench-panel p { font: 400 16px/1.9 var(--font-sans); margin-bottom: 18px; max-width: none; }
   .project-stack { display: block; font: 11px/1.8 var(--font-mono); color: var(--muted); margin-bottom: 24px; }
-  .project-links { display: flex; align-items: center; gap: 30px; border-top: 1px solid var(--line); padding-top: 17px; margin-top: auto; }
-  .project-links a { display: inline-flex; align-items: center; gap: 16px; font: 12px/1.6 var(--font-mono); }
+  .project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 30px; border-top: 1px solid var(--line); padding-top: 17px; margin-top: auto; }
+  .project-links a { display: inline-flex; align-items: center; gap: 12px; font: 12px/1.6 var(--font-mono); }
   .project-links a:hover { color: var(--accent); }
   @media (max-width: 760px) {
     .project-showcase .workbench-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }

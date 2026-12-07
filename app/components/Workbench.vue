@@ -2,7 +2,16 @@
 const selected = ref(0)
 import { projects } from '~~/shared/projects'
 const current = computed(() => projects[selected.value] ?? projects[0]!)
-const catenaArchitecture = `${useRuntimeConfig().app.baseURL}assets/projects/catena-architecture.png`
+const baseURL = useRuntimeConfig().app.baseURL
+const currentArch = computed(() => {
+  const arch = current.value.architecture
+  return {
+    ...arch,
+    lightUrl: `${baseURL}${arch.light}`,
+    darkUrl: `${baseURL}${arch.dark}`,
+    interactiveUrl: `${baseURL}${arch.interactive}`,
+  }
+})
 async function onTabKey(event: KeyboardEvent) {
   const direction = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 0
   if (!direction && !['Home', 'End'].includes(event.key)) return
@@ -33,21 +42,17 @@ async function onTabKey(event: KeyboardEvent) {
         <div class="diagram-label">{{ current.label }}<span>FIGHTHEYYY</span></div>
         <h3 class="project-heading">{{ current.title }}</h3>
         <span class="project-positioning">{{ current.category }}</span>
-        <div v-if="current.title === 'XIAOBA'" class="project-cat"><XiaobaMascot :size="220" /></div>
-        <a v-else-if="current.title === 'Catena'" :href="catenaArchitecture" class="block my-3" target="_blank" rel="noreferrer" aria-label="查看 Catena 架构图原图（新窗口）">
-          <img :src="catenaArchitecture" alt="Catena 架构：Langfuse 采集 Trace，ClickHouse 与 PostgreSQL 存储数据；控制面编排 Codex Worker 和 RSI Workflow，完成分析、候选优化、Harbor 回归评测与审核采纳。" width="1752" height="897" class="w-full h-auto" loading="lazy" decoding="async" />
+        <a :href="currentArch.interactiveUrl" class="project-architecture" target="_blank" rel="noreferrer" :aria-label="`查看 ${current.title} 交互式架构图（新窗口）`">
+          <img :key="`${current.title}-light`" :src="currentArch.lightUrl" :alt="currentArch.alt" :width="currentArch.width" :height="currentArch.height" class="project-arch-img project-arch-light" loading="lazy" decoding="async" />
+          <img :key="`${current.title}-dark`" :src="currentArch.darkUrl" :alt="currentArch.alt" :width="currentArch.width" :height="currentArch.height" class="project-arch-img project-arch-dark" loading="lazy" decoding="async" />
+          <span class="project-arch-hint">交互式架构图 · 点击展开细节 <span aria-hidden="true">↗</span></span>
         </a>
-        <div v-else class="diagram">
-          <div v-for="(node, index) in current.nodes" :key="`${selected}-${node}`" class="diagram-node">
-            <span class="diagram-marker">{{ String(index + 1).padStart(2, '0') }}</span><span>{{ node }}</span>
-            <span v-if="index < 2" class="diagram-arrow" aria-hidden="true">→</span>
-          </div>
-        </div>
         <p>{{ current.text }}</p>
         <span class="project-stack">{{ current.stack }}</span>
         <div class="project-links">
           <a :href="current.github" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
           <NuxtLink v-if="current.path" :to="current.path">项目笔记 <span aria-hidden="true">→</span></NuxtLink>
+          <a :href="currentArch.interactiveUrl" target="_blank" rel="noreferrer">架构大图 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </div>
